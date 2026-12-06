@@ -1,13 +1,170 @@
-.track-top-btn {
-  background: rgba(255,255,255,0.2);
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background-color: #f1f3f6;
+  color: #212121;
+  padding-bottom: 30px;
+}
+
+/* Header & Search */
+.header {
+  background: linear-gradient(135deg, #2874f0, #1a56db);
   color: white;
-  border: 1px solid rgba(255,255,255,0.5);
+  padding: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.top-bar h1 {
+  font-size: 20px;
+  letter-spacing: 0.5px;
+}
+
+.header p {
+  font-size: 13px;
+  color: #ffe500;
+  margin-bottom: 10px;
+}
+
+.track-top-btn {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.5);
   padding: 6px 12px;
   border-radius: 20px;
   font-weight: bold;
   font-size: 13px;
   cursor: pointer;
 }
+
+.cart-badge {
+  background-color: #ffe500;
+  color: #111;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.search-box {
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  margin-bottom: 10px;
+}
+
+.categories {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  justify-content: center;
+}
+
+.cat-btn {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cat-btn.active {
+  background: #ffe500;
+  color: #111;
+  font-weight: bold;
+  border-color: #ffe500;
+}
+
+/* Banner */
+.banner {
+  background: white;
+  margin: 12px;
+  padding: 18px;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  border-left: 5px solid #fb641b;
+}
+
+.banner h3 {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.banner p {
+  font-size: 13px;
+  color: #555;
+  margin-bottom: 12px;
+}
+
+.shop-btn {
+  background-color: #fb641b;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.section-title {
+  margin: 16px 14px 10px;
+  font-size: 17px;
+  color: #212121;
+}
+
+/* Products Grid */
+.products {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 0 12px;
+}
+
+.card {
+  background: white;
+  border-radius: 10px;
+  padding: 12px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+}
+
+.discount-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background-color: #388e3c;
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 3px 7px;
+  border-radius: 4px;
+}
+
 .out-of-stock-badge {
   position: absolute;
   top: 8px;
@@ -19,7 +176,196 @@
   padding: 3px 7px;
   border-radius: 4px;
 }
+
+.product-img {
+  width: 100%;
+  height: 120px;
+  object-fit: contain;
+  margin: 16px 0 8px;
+  cursor: pointer;
+}
+
+.card h4 {
+  font-size: 14px;
+  margin-bottom: 4px;
+  cursor: pointer;
+}
+
+.desc {
+  font-size: 12px;
+  color: #757575;
+  margin-bottom: 8px;
+}
+
+.price-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.mrp {
+  text-decoration: line-through;
+  color: #878787;
+  font-size: 12px;
+}
+
+.price {
+  color: #388e3c;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.cart-btn {
+  background-color: #ff9f00;
+  color: white;
+  border: none;
+  padding: 9px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+  width: 100%;
+}
+
 .cart-btn:disabled {
   background: #9ca3af !important;
   cursor: not-allowed;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  color: #777;
+  font-size: 13px;
+  margin-top: 24px;
+}
+
+/* Modals (Cart, Product Detail, Track Order) */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 200;
+  justify-content: center;
+  align-items: center;
+  padding: 14px;
+}
+
+.modal-box {
+  background: white;
+  width: 100%;
+  max-width: 420px;
+  max-height: 85vh;
+  overflow-y: auto;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.close-btn {
+  background: #f1f3f6;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 14px;
+}
+
+.qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qty-btn {
+  background: #2874f0;
+  color: white;
+  border: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.total-box {
+  font-size: 17px;
+  font-weight: bold;
+  text-align: right;
+  margin: 10px 0;
+  color: #212121;
+}
+
+.checkout-form input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.whatsapp-btn {
+  display: block;
+  width: 100%;
+  background-color: #25d366;
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.success-box {
+  text-align: center;
+  padding: 16px 8px;
+}
+
+/* Toast Notification */
+#toast {
+  visibility: hidden;
+  min-width: 240px;
+  background-color: #333;
+  color: #fff;
+  text-align: center;
+  border-radius: 8px;
+  padding: 12px;
+  position: fixed;
+  z-index: 300;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  font-size: 14px;
+}
+
+#toast.show {
+  visibility: visible;
 }
