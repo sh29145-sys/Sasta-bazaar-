@@ -1,4 +1,18 @@
 let shopWhatsAppNumber = "919876543210";
+// Firebase Configuration (Sasta Bazaar)
+const firebaseConfig = {
+  apiKey: "AIzaSyC_zJiPJDeuWhPlJWJ6EZi9Xmew-VqchQ0",
+  authDomain: "sasta-bazaar-b586a.firebaseapp.com",
+  projectId: "sasta-bazaar-b586a",
+  storageBucket: "sasta-bazaar-b586a.firebasestorage.app",
+  messagingSenderId: "1067301622766",
+  appId: "1:1067301622766:web:fe99f3199c233bf18a74ff",
+  measurementId: "G-CWL6RMZ37E"
+};
+
+// Firebase Database चालू करें
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
 
 let cart = JSON.parse(localStorage.getItem("sasta_bazaar_cart")) || [];
 let currentCategory = "all";
@@ -122,6 +136,17 @@ function placeOrder() {
     msg += (i + 1) + ". " + cart[i].name + " (x" + cart[i].qty + ") - Rs." + (cart[i].price * cart[i].qty) + "\n";
   }
   msg += "\n*Total Bill: Rs." + finalTotal + " (COD)*";
+  // ऑर्डर को Firebase Firestore में सेव करें
+  db.collection("orders").add({
+    orderId: "#SB" + orderId,
+    customerName: name,
+    phone: phone,
+    address: address,
+    items: cart,
+    totalAmount: finalTotal,
+    status: "New Order",
+    orderTime: new Date().toLocaleString()
+  });
 
   let waLink = "https://wa.me/" + shopWhatsAppNumber + "?text=" + encodeURIComponent(msg);
 
