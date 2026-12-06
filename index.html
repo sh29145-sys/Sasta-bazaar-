@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,8 +14,8 @@
       <button class="cart-badge" onclick="openCart()">&#128722; Cart: <span id="cart-count">0</span></button>
     </div>
     <p>Har Shopping Ab Sasti!</p>
-    <input type="text" id="search-input" class="search-box" onkeyup="filterProducts()" placeholder="Search Products...">
-    
+    <input type="text" id="search-input" class="search-box" placeholder="Search Products..." onkeyup="filterProducts()">
+
     <div class="categories">
       <button class="cat-btn active" onclick="setCategory('all', this)">All</button>
       <button class="cat-btn" onclick="setCategory('electronics', this)">Electronics</button>
@@ -31,10 +31,10 @@
 
   <h3 id="deals" class="section-title">Top Deals For You</h3>
 
-  <div class="products">
+  <div class="products" id="products-container">
     <div class="card" data-category="electronics">
       <span class="discount-badge">47% OFF</span>
-      <img class="product-img" alt="Wireless Headphones" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23eef2ff'/><path d='M25 55v-8a25 25 0 0 1 50 0v8' fill='none' stroke='%232874f0' stroke-width='7'/><rect x='17' y='50' width='14' height='26' rx='6' fill='%231e293b'/><rect x='69' y='50' width='14' height='26' rx='6' fill='%231e293b'/></svg>">
+      <img class="product-img" alt="Wireless Headphones" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23eef2ff'/><path d='M25 55v-8a25 25 0 0 1 50 0v8' fill='none' stroke='%232563eb' stroke-width='7' stroke-linecap='round'/><rect x='18' y='48' width='12' height='24' rx='6' fill='%231e3a8a'/><rect x='70' y='48' width='12' height='24' rx='6' fill='%231e3a8a'/></svg>">
       <h4>Wireless Headphones</h4>
       <p class="desc">Deep Bass | 20Hr Battery</p>
       <div class="price-row">
@@ -46,7 +46,7 @@
 
     <div class="card" data-category="electronics">
       <span class="discount-badge">48% OFF</span>
-      <img class="product-img" alt="Smart Watch" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23fef3c7'/><rect x='38' y='12' width='24' height='76' rx='4' fill='%23334155'/><rect x='28' y='26' width='44' height='48' rx='10' fill='%230f172a' stroke='%23f59e0b' stroke-width='3'/><text x='50' y='54' font-family='Arial' font-size='12' fill='%2338bdf8' text-anchor='middle'>10:30</text></svg>">
+      <img class="product-img" alt="Smart Watch" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23fef9c3'/><rect x='38' y='12' width='24' height='76' rx='6' fill='%23475569'/><rect x='26' y='26' width='48' height='48' rx='12' fill='%230f172a' stroke='%23eab308' stroke-width='3'/><text x='50' y='54' font-size='12' fill='%2338bdf8' text-anchor='middle' font-family='sans-serif'>10:30</text></svg>">
       <h4>Smart Watch</h4>
       <p class="desc">Heart Rate &amp; Call Alert</p>
       <div class="price-row">
@@ -58,7 +58,7 @@
 
     <div class="card" data-category="fashion">
       <span class="discount-badge">50% OFF</span>
-      <img class="product-img" alt="Running Shoes" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23ecfdf5'/><path d='M15 65h70v8H15z' fill='%23cbd5e1'/><path d='M18 65c0-15 12-22 24-22l16 10h24c5 0 6 12 3 12H18z' fill='%232874f0'/><path d='M35 48l12 8' stroke='white' stroke-width='3'/></svg>">
+      <img class="product-img" alt="Running Shoes" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23ecfdf5'/><path d='M18 65h64v8H18z' fill='%23cbd5e1'/><path d='M20 65c2-15 16-22 28-14l14 8h18v6H20z' fill='%232563eb'/></svg>">
       <h4>Running Shoes</h4>
       <p class="desc">Lightweight &amp; Comfortable</p>
       <div class="price-row">
@@ -70,7 +70,7 @@
 
     <div class="card" data-category="fashion">
       <span class="discount-badge">50% OFF</span>
-      <img class="product-img" alt="Travel Backpack" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23fff1f2'/><path d='M40 24a10 10 0 0 1 20 0' fill='none' stroke='%23e11d48' stroke-width='5'/><rect x='26' y='26' width='48' height='56' rx='12' fill='%23f43f5e'/><rect x='34' y='52' width='32' height='22' rx='5' fill='%23be123c'/></svg>">
+      <img class="product-img" alt="Travel Backpack" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23fff1f2'/><rect x='28' y='26' width='44' height='54' rx='12' fill='%23e11d48'/><rect x='36' y='48' width='28' height='22' rx='6' fill='%23be123c'/><path d='M40 26v-5a10 10 0 0 1 20 0v5' fill='none' stroke='%23881337' stroke-width='4'/></svg>">
       <h4>Travel Backpack</h4>
       <p class="desc">Waterproof 30L Bag</p>
       <div class="price-row">
@@ -134,18 +134,16 @@
   </div>
 
   <div id="toast"></div>
+
+  <div style="text-align: center; padding: 20px; margin-top: 20px; border-top: 1px solid #e5e7eb;">
+    <a href="admin.html" style="color: #6b7280; text-decoration: none; font-size: 13px; border: 1px solid #d1d5db; padding: 6px 14px; border-radius: 6px;">
+      &#128274; Admin Login
+    </a>
+  </div>
+
   <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-  <script src="script.js"></script>
-</body>
-<div style="text-align: center; padding: 20px; margin-top: 30px; border-top: 1px solid #e5e7eb;">
-  <a href="admin.html" style="color: #6b7280; text-decoration: none; font-size: 13px; border: 1px solid #d1d5db; padding: 6px 14px; border-radius: 6px;">
-    🔒 Admin Login
-  </a>
-</div>
-
   <script src="script.js"></script>
 </body>
 </html>
