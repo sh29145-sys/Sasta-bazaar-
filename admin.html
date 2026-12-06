@@ -11,11 +11,13 @@
     .container { max-width: 600px; margin: 15px auto; padding: 0 12px; }
     .card { background: white; padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 16px; }
     h2 { margin-top: 0; font-size: 18px; color: #1e3a8a; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
-    input, select { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 15px; }
+    input, select, textarea { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 15px; }
     button { width: 100%; padding: 12px; background: #16a34a; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; }
-    button:active { opacity: 0.9; }
-    .btn-red { background: #dc2626; padding: 8px 12px; font-size: 13px; width: auto; margin-top: 8px; }
-    .btn-blue { background: #2563eb; padding: 8px 12px; font-size: 13px; width: auto; text-decoration: none; color: white; border-radius: 6px; display: inline-block; margin-top: 8px; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; border-radius: 5px; margin-top: 6px; margin-right: 4px; display: inline-block; text-decoration: none; color: white; }
+    .btn-red { background: #dc2626; }
+    .btn-blue { background: #2563eb; }
+    .btn-orange { background: #d97706; }
+    .btn-green { background: #16a34a; }
     .tabs { display: flex; gap: 8px; margin-bottom: 15px; }
     .tab-btn { flex: 1; background: #e5e7eb; color: #374151; padding: 10px; border-radius: 8px; font-size: 14px; }
     .tab-btn.active { background: #1e3a8a; color: white; }
@@ -27,32 +29,30 @@
 </head>
 <body>
 
-  <header>🛒 Sasta Bazaar - Admin</header>
+  <header>&#128722; Sasta Bazaar - Admin Pro</header>
 
-  <!-- पासवर्ड लॉक स्क्रीन -->
   <div class="container" id="loginBox">
     <div class="card">
       <h2>Admin Login</h2>
-      <p style="font-size:14px; color:#6b7280;">अपना गुप्त PIN डालें (डिफ़ॉल्ट PIN: 1234)</p>
+      <p style="font-size:14px; color:#6b7280;">अपना गुप्त PIN डालें (PIN: 1234)</p>
       <input type="password" id="adminPin" placeholder="PIN डालें...">
       <button onclick="checkLogin()">लॉगिन करें</button>
     </div>
   </div>
 
-  <!-- मुख्य एडमिन डैशबोर्ड -->
   <div class="container" id="adminPanel">
     <div class="tabs">
-      <button class="tab-btn active" id="tabOrders" onclick="showTab('orders')">📦 ऑर्डर्स देखें</button>
-      <button class="tab-btn" id="tabProducts" onclick="showTab('products')">➕ नया सामान जोड़ें</button>
+      <button class="tab-btn active" id="tabOrders" onclick="showTab('orders')">&#128230; ऑर्डर्स</button>
+      <button class="tab-btn" id="tabProducts" onclick="showTab('products')">&#10133; नया सामान</button>
     </div>
 
-    <!-- सेक्शन 1: ग्राहकों के ऑर्डर्स -->
+    <!-- ऑर्डर्स सेक्शन -->
     <div id="ordersSection" class="card">
-      <h2>आए हुए ऑर्डर्स (Live)</h2>
+      <h2>ग्राहकों के ऑर्डर्स (Live)</h2>
       <div id="ordersList">ऑर्डर्स लोड हो रहे हैं...</div>
     </div>
 
-    <!-- सेक्शन 2: नया प्रोडक्ट जोड़ें और लिस्ट देखें -->
+    <!-- प्रोडक्ट्स सेक्शन -->
     <div id="productsSection" style="display:none;">
       <div class="card">
         <h2>नया प्रोडक्ट डालें</h2>
@@ -62,9 +62,15 @@
           <option value="Fashion">Fashion (कपड़े, जूते, बैग)</option>
           <option value="Home">Home & Kitchen</option>
         </select>
+        <textarea id="pDesc" rows="2" placeholder="सामान की खासियत / विवरण (जैसे: 1 Year Warranty, Waterproof)"></textarea>
         <input type="number" id="pOldPrice" placeholder="पुरानी कीमत MRP (जैसे: 1999)">
         <input type="number" id="pPrice" placeholder="बेचने वाली कीमत (जैसे: 999)">
-        <input type="text" id="pImage" placeholder="फोटो का लिंक (URL) - खाली छोड़ सकते हैं">
+
+        <label style="font-size:13px; font-weight:bold; color:#374151;">&#128247; गैलरी से फोटो चुनें (सबसे आसान):</label>
+        <input type="file" id="pFile" accept="image/*" onchange="handleImageUpload(event)">
+        <img id="previewImg" style="display:none; width:90px; height:90px; object-fit:cover; border-radius:8px; margin-bottom:10px;">
+
+        <input type="text" id="pImage" placeholder="या फोटो का लिंक (URL) पेस्ट करें">
         <button onclick="addProduct()">वेबसाइट पर सामान जोड़ें</button>
       </div>
 
@@ -80,7 +86,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // आपका Firebase Config
     const firebaseConfig = {
       apiKey: "AIzaSyC_zJiPJDeuWhPlJWJ6EZi9Xmew-VqchQ0",
       authDomain: "sasta-bazaar-b586a.firebaseapp.com",
@@ -93,19 +98,17 @@
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
-
-    // पासवर्ड चेक (आप "1234" को बदलकर अपना कोई भी PIN रख सकती हैं)
     const SECRET_PIN = "1234";
+    let uploadedBase64 = "";
 
     function checkLogin() {
-      const entered = document.getElementById("adminPin").value;
-      if (entered === SECRET_PIN) {
+      if (document.getElementById("adminPin").value === SECRET_PIN) {
         document.getElementById("loginBox").style.display = "none";
         document.getElementById("adminPanel").style.display = "block";
         loadOrders();
         loadProducts();
       } else {
-        alert("गलत PIN! कृपया सही PIN डालें।");
+        alert("गलत PIN!");
       }
     }
 
@@ -116,13 +119,39 @@
       document.getElementById("tabProducts").classList.toggle("active", tab === 'products');
     }
 
-    // नया प्रोडक्ट सेव करें
+    // गैलरी की फोटो को हल्का (Compress) करके तैयार करें
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxSize = 400;
+          let w = img.width, h = img.height;
+          if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
+          else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          uploadedBase64 = canvas.toDataURL("image/jpeg", 0.75);
+          const prev = document.getElementById("previewImg");
+          prev.src = uploadedBase64;
+          prev.style.display = "block";
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function addProduct() {
       const name = document.getElementById("pName").value.trim();
       const category = document.getElementById("pCategory").value;
+      const description = document.getElementById("pDesc").value.trim();
       const oldPrice = Number(document.getElementById("pOldPrice").value);
       const price = Number(document.getElementById("pPrice").value);
-      let image = document.getElementById("pImage").value.trim();
+      let image = uploadedBase64 || document.getElementById("pImage").value.trim();
 
       if (!name || !price) {
         alert("कृपया सामान का नाम और बेचने वाली कीमत ज़रूर भरें!");
@@ -135,20 +164,25 @@
       db.collection("products").add({
         name: name,
         category: category,
-        oldPrice: oldPrice || (price + 500),
+        description: description || category,
+        oldPrice: oldPrice || (price + 400),
         price: price,
         image: image,
+        inStock: true,
         createdAt: Date.now()
       }).then(() => {
-        alert("✅ नया प्रोडक्ट जुड़ गया!");
+        alert("✅ नया प्रोडक्ट लाइव वेबसाइट पर जुड़ गया!");
         document.getElementById("pName").value = "";
+        document.getElementById("pDesc").value = "";
         document.getElementById("pOldPrice").value = "";
         document.getElementById("pPrice").value = "";
         document.getElementById("pImage").value = "";
+        document.getElementById("pFile").value = "";
+        document.getElementById("previewImg").style.display = "none";
+        uploadedBase64 = "";
       }).catch(err => alert("Error: " + err.message));
     }
 
-    // लाइव ऑर्डर्स दिखाएं
     function loadOrders() {
       db.collection("orders").onSnapshot(snapshot => {
         const list = document.getElementById("ordersList");
@@ -163,25 +197,37 @@
           if (o.items && Array.isArray(o.items)) {
             itemsText = o.items.map(i => `${i.name} (x${i.qty})`).join(", ");
           }
+          const cleanPhone = String(o.phone || "").replace(/[^0-9]/g, "");
+          const waPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+          const waMsg = encodeURIComponent(`Namaste ${o.customerName}! Sasta Bazaar se aapka Order (${o.orderId}) ab *${o.status || 'Confirmed'}* ho gaya hai. Total Bill: Rs.${o.totalAmount}`);
+
           list.innerHTML += `
             <div class="item-box">
               <span class="badge">${o.orderId || "Order"}</span>
+              <span class="badge" style="background:#dbeafe; color:#1e40af;">${o.status || "New Order"}</span>
               <strong style="float:right; color:#16a34a;">₹${o.totalAmount}</strong>
               <p style="margin:8px 0 4px;"><strong>ग्राहक:</strong> ${o.customerName} (${o.phone})</p>
               <p style="margin:4px 0;"><strong>पता:</strong> ${o.address}</p>
               <p style="margin:4px 0;"><strong>सामान:</strong> ${itemsText}</p>
-              <p style="margin:4px 0; font-size:12px; color:#6b7280;">समय: ${o.orderTime || ""}</p>
-              <a class="btn-blue" href="tel:${o.phone}">📞 कॉल करें</a>
-              <button class="btn-red" onclick="deleteDoc('orders', '${doc.id}')">हटाएं</button>
+              <div style="margin-top:8px;">
+                <button class="btn-sm btn-orange" onclick="updateStatus('${doc.id}', 'Packed')">Packed</button>
+                <button class="btn-sm btn-blue" onclick="updateStatus('${doc.id}', 'Shipped')">Shipped</button>
+                <button class="btn-sm btn-green" onclick="updateStatus('${doc.id}', 'Delivered')">Delivered</button>
+                <a class="btn-sm btn-green" href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank">WhatsApp</a>
+                <button class="btn-sm btn-red" onclick="deleteDoc('orders', '${doc.id}')">हटाएं</button>
+              </div>
             </div>
           `;
         });
       });
     }
 
-    // जोड़े गए प्रोडक्ट्स दिखाएं
+    function updateStatus(id, newStatus) {
+      db.collection("orders").doc(id).update({ status: newStatus });
+    }
+
     function loadProducts() {
-      db.collection("products").onSnapshot(snapshot => {
+      db.collection("products").orderBy("createdAt", "desc").onSnapshot(snapshot => {
         const list = document.getElementById("productsList");
         if (snapshot.empty) {
           list.innerHTML = "<p>अभी कोई नया प्रोडक्ट नहीं जोड़ा गया है।</p>";
@@ -190,15 +236,24 @@
         list.innerHTML = "";
         snapshot.forEach(doc => {
           const p = doc.data();
+          const inStock = p.inStock !== false;
           list.innerHTML += `
             <div class="item-box">
+              <img src="${p.image}" style="width:50px; height:50px; object-fit:cover; border-radius:6px; float:right;">
               <strong>${p.name}</strong> <span class="badge">${p.category}</span>
               <p style="margin:6px 0;">कीमत: <strong>₹${p.price}</strong> <del style="color:#9ca3af;">₹${p.oldPrice}</del></p>
-              <button class="btn-red" onclick="deleteDoc('products', '${doc.id}')">प्रोडक्ट हटाएं</button>
+              <button class="btn-sm ${inStock ? 'btn-orange' : 'btn-green'}" onclick="toggleStock('${doc.id}', ${!inStock})">
+                ${inStock ? 'Out of Stock करें' : 'In Stock करें'}
+              </button>
+              <button class="btn-sm btn-red" onclick="deleteDoc('products', '${doc.id}')">हटाएं</button>
             </div>
           `;
         });
       });
+    }
+
+    function toggleStock(id, state) {
+      db.collection("products").doc(id).update({ inStock: state });
     }
 
     function deleteDoc(collectionName, id) {

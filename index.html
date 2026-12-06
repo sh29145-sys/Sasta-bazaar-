@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,31 +11,35 @@
   <div class="header">
     <div class="top-bar">
       <h1>SASTA BAZAAR</h1>
-      <button class="cart-badge" onclick="openCart()">&#128722; Cart: <span id="cart-count">0</span></button>
+      <div style="display:flex; gap:8px;">
+        <button class="track-top-btn" onclick="openTrackModal()">&#128230; Track</button>
+        <button class="cart-badge" onclick="openCart()">&#128722; Cart: <span id="cart-count">0</span></button>
+      </div>
     </div>
-    <p>Har Shopping Ab Sasti!</p>
+    <p>Har Shopping Ab Sasti! (&#8377;499+ par Free Delivery)</p>
     <input type="text" id="search-input" class="search-box" placeholder="Search Products..." onkeyup="filterProducts()">
 
     <div class="categories">
       <button class="cat-btn active" onclick="setCategory('all', this)">All</button>
       <button class="cat-btn" onclick="setCategory('electronics', this)">Electronics</button>
       <button class="cat-btn" onclick="setCategory('fashion', this)">Fashion</button>
+      <button class="cat-btn" onclick="setCategory('home', this)">Home</button>
     </div>
   </div>
 
   <div class="banner">
     <h3>Mega Bumper Sale is Live!</h3>
-    <p>Up to 55% OFF on Top Products</p>
+    <p>Use Code <b>SASTA50</b> for Extra &#8377;50 OFF</p>
     <button class="shop-btn" onclick="scrollToDeals()">Start Shopping</button>
   </div>
 
   <h3 id="deals" class="section-title">Top Deals For You</h3>
 
   <div class="products" id="products-container">
-    <div class="card" data-category="electronics">
+    <div class="card" data-category="electronics" data-desc="High quality wireless headphones with deep bass, noise isolation and 20 hours battery backup.">
       <span class="discount-badge">47% OFF</span>
-      <img class="product-img" alt="Wireless Headphones" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23eef2ff'/><path d='M25 55v-8a25 25 0 0 1 50 0v8' fill='none' stroke='%232563eb' stroke-width='7' stroke-linecap='round'/><rect x='18' y='48' width='12' height='24' rx='6' fill='%231e3a8a'/><rect x='70' y='48' width='12' height='24' rx='6' fill='%231e3a8a'/></svg>">
-      <h4>Wireless Headphones</h4>
+      <img class="product-img" onclick="openProductDetail(this)" alt="Wireless Headphones" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23eef2ff'/><path d='M25 55v-8a25 25 0 0 1 50 0v8' fill='none' stroke='%232563eb' stroke-width='7' stroke-linecap='round'/><rect x='18' y='48' width='12' height='24' rx='6' fill='%231e3a8a'/><rect x='70' y='48' width='12' height='24' rx='6' fill='%231e3a8a'/></svg>">
+      <h4 onclick="openProductDetail(this)">Wireless Headphones</h4>
       <p class="desc">Deep Bass | 20Hr Battery</p>
       <div class="price-row">
         <span class="mrp">&#8377;1,499</span>
@@ -44,10 +48,10 @@
       <button class="cart-btn" onclick="addToCart('Wireless Headphones', 799)">Add to Cart</button>
     </div>
 
-    <div class="card" data-category="electronics">
+    <div class="card" data-category="electronics" data-desc="Full touch display smart watch with heart rate monitor, step counter and call notifications.">
       <span class="discount-badge">48% OFF</span>
-      <img class="product-img" alt="Smart Watch" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23fef9c3'/><rect x='38' y='12' width='24' height='76' rx='6' fill='%23475569'/><rect x='26' y='26' width='48' height='48' rx='12' fill='%230f172a' stroke='%23eab308' stroke-width='3'/><text x='50' y='54' font-size='12' fill='%2338bdf8' text-anchor='middle' font-family='sans-serif'>10:30</text></svg>">
-      <h4>Smart Watch</h4>
+      <img class="product-img" onclick="openProductDetail(this)" alt="Smart Watch" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23fef9c3'/><rect x='38' y='12' width='24' height='76' rx='6' fill='%23475569'/><rect x='26' y='26' width='48' height='48' rx='12' fill='%230f172a' stroke='%23eab308' stroke-width='3'/><text x='50' y='54' font-size='12' fill='%2338bdf8' text-anchor='middle' font-family='sans-serif'>10:30</text></svg>">
+      <h4 onclick="openProductDetail(this)">Smart Watch</h4>
       <p class="desc">Heart Rate &amp; Call Alert</p>
       <div class="price-row">
         <span class="mrp">&#8377;2,499</span>
@@ -56,10 +60,10 @@
       <button class="cart-btn" onclick="addToCart('Smart Watch', 1299)">Add to Cart</button>
     </div>
 
-    <div class="card" data-category="fashion">
+    <div class="card" data-category="fashion" data-desc="Ultra lightweight breathable mesh running shoes with cushioned sole for daily comfort.">
       <span class="discount-badge">50% OFF</span>
-      <img class="product-img" alt="Running Shoes" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23ecfdf5'/><path d='M18 65h64v8H18z' fill='%23cbd5e1'/><path d='M20 65c2-15 16-22 28-14l14 8h18v6H20z' fill='%232563eb'/></svg>">
-      <h4>Running Shoes</h4>
+      <img class="product-img" onclick="openProductDetail(this)" alt="Running Shoes" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23ecfdf5'/><path d='M18 65h64v8H18z' fill='%23cbd5e1'/><path d='M20 65c2-15 16-22 28-14l14 8h18v6H20z' fill='%232563eb'/></svg>">
+      <h4 onclick="openProductDetail(this)">Running Shoes</h4>
       <p class="desc">Lightweight &amp; Comfortable</p>
       <div class="price-row">
         <span class="mrp">&#8377;1,299</span>
@@ -68,10 +72,10 @@
       <button class="cart-btn" onclick="addToCart('Running Shoes', 649)">Add to Cart</button>
     </div>
 
-    <div class="card" data-category="fashion">
+    <div class="card" data-category="fashion" data-desc="30 Liter water-resistant travel and college backpack with laptop compartment.">
       <span class="discount-badge">50% OFF</span>
-      <img class="product-img" alt="Travel Backpack" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23fff1f2'/><rect x='28' y='26' width='44' height='54' rx='12' fill='%23e11d48'/><rect x='36' y='48' width='28' height='22' rx='6' fill='%23be123c'/><path d='M40 26v-5a10 10 0 0 1 20 0v5' fill='none' stroke='%23881337' stroke-width='4'/></svg>">
-      <h4>Travel Backpack</h4>
+      <img class="product-img" onclick="openProductDetail(this)" alt="Travel Backpack" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23fff1f2'/><rect x='28' y='26' width='44' height='54' rx='12' fill='%23e11d48'/><rect x='36' y='48' width='28' height='22' rx='6' fill='%23be123c'/><path d='M40 26v-5a10 10 0 0 1 20 0v5' fill='none' stroke='%23881337' stroke-width='4'/></svg>">
+      <h4 onclick="openProductDetail(this)">Travel Backpack</h4>
       <p class="desc">Waterproof 30L Bag</p>
       <div class="price-row">
         <span class="mrp">&#8377;999</span>
@@ -79,36 +83,44 @@
       </div>
       <button class="cart-btn" onclick="addToCart('Travel Backpack', 499)">Add to Cart</button>
     </div>
-
-    <div class="card" data-category="electronics">
-      <span class="discount-badge">50% OFF</span>
-      <img class="product-img" alt="Mini Speaker" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23f3e8ff'/><rect x='24' y='28' width='52' height='44' rx='10' fill='%237e22ce'/><circle cx='39' cy='50' r='10' fill='%231e1b4b' stroke='%23d8b4fe' stroke-width='2'/><circle cx='63' cy='50' r='10' fill='%231e1b4b' stroke='%23d8b4fe' stroke-width='2'/></svg>">
-      <h4>Mini Bluetooth Speaker</h4>
-      <p class="desc">Loud Stereo Sound</p>
-      <div class="price-row">
-        <span class="mrp">&#8377;1,199</span>
-        <span class="price">&#8377;599</span>
-      </div>
-      <button class="cart-btn" onclick="addToCart('Mini Bluetooth Speaker', 599)">Add to Cart</button>
-    </div>
-
-    <div class="card" data-category="fashion">
-      <span class="discount-badge">56% OFF</span>
-      <img class="product-img" alt="Sunglasses" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23f0f9ff'/><rect x='14' y='40' width='30' height='20' rx='6' fill='%230f172a'/><rect x='56' y='40' width='30' height='20' rx='6' fill='%230f172a'/><path d='M44 46h12' stroke='%230f172a' stroke-width='4'/></svg>">
-      <h4>Classic Sunglasses</h4>
-      <p class="desc">UV Protection Frame</p>
-      <div class="price-row">
-        <span class="mrp">&#8377;799</span>
-        <span class="price">&#8377;349</span>
-      </div>
-      <button class="cart-btn" onclick="addToCart('Classic Sunglasses', 349)">Add to Cart</button>
-    </div>
   </div>
 
   <div class="footer">
-    Demo Project &ndash; Only for Learning Purpose
+    Sasta Bazaar &ndash; Apni Apni Online Dukaan
   </div>
 
+  <!-- Product Detail Popup Modal -->
+  <div id="product-modal" class="modal-overlay">
+    <div class="modal-box" style="text-align:center;">
+      <div class="modal-header">
+        <h3 id="pm-title" style="margin:0;">Product Details</h3>
+        <button class="close-btn" onclick="closeProductDetail()">&#10006;</button>
+      </div>
+      <img id="pm-img" src="" alt="" style="width:180px; height:180px; object-fit:contain; border-radius:12px; margin:12px auto; background:#f8fafc; padding:8px;">
+      <p id="pm-desc" style="color:#4b5563; font-size:14px; line-height:1.5; margin:8px 0;"></p>
+      <div style="margin:12px 0; font-size:18px;">
+        <span id="pm-mrp" class="mrp"></span>
+        <span id="pm-price" class="price" style="font-size:22px;"></span>
+      </div>
+      <button id="pm-add-btn" class="whatsapp-btn" style="background:#ff9f00; color:#111;">&#128722; Add to Cart</button>
+    </div>
+  </div>
+
+  <!-- Order Tracking Modal -->
+  <div id="track-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="margin:0;">&#128230; Track Your Order</h3>
+        <button class="close-btn" onclick="closeTrackModal()">&#10006;</button>
+      </div>
+      <p style="font-size:13px; color:#6b7280; margin-top:6px;">Apna Order ID (jaise #SB4087) ya Mobile Number dalein:</p>
+      <input type="text" id="track-input" placeholder="Order ID ya Phone Number..." style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px; margin-bottom:10px;">
+      <button class="shop-btn" style="width:100%;" onclick="trackOrder()">Status Check Karein</button>
+      <div id="track-result" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- Shopping Cart Modal -->
   <div id="cart-modal" class="modal-overlay">
     <div class="modal-box">
       <div class="modal-header">
@@ -118,6 +130,14 @@
 
       <div id="cart-body">
         <div id="cart-items"></div>
+
+        <!-- Coupon Box -->
+        <div id="coupon-box" style="display:flex; gap:6px; margin:12px 0;">
+          <input type="text" id="coupon-input" placeholder="Coupon Code (SASTA50)" style="flex:1; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+          <button onclick="applyCoupon()" style="background:#2563eb; color:white; border:none; padding:8px 14px; border-radius:6px; font-weight:bold;">Apply</button>
+        </div>
+
+        <div id="bill-breakdown" style="background:#f8fafc; padding:10px; border-radius:8px; font-size:14px; margin-bottom:10px;"></div>
         <div id="modal-total" class="total-box">Total: &#8377;0</div>
 
         <div id="checkout-section" class="checkout-form" style="display:none;">
@@ -125,7 +145,7 @@
           <input type="text" id="cust-name" placeholder="Apna Pura Naam likhein">
           <input type="tel" id="cust-phone" placeholder="Mobile Number likhein">
           <input type="text" id="cust-address" placeholder="Gaon / Shahar aur Pura Pata">
-          <button class="whatsapp-btn" onclick="placeOrder()">&#128172; Confirm &amp; Send on WhatsApp</button>
+          <button class="whatsapp-btn" onclick="placeOrder()">&#128172; Confirm &amp; Place Order</button>
         </div>
       </div>
 
