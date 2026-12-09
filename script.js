@@ -1,6 +1,5 @@
 let shopWhatsAppNumber = "919876543210";
 
-// Firebase Configuration (Sasta Bazaar)
 const firebaseConfig = {
   apiKey: "AIzaSyC_zJiPJDeuWhPlJWJ6EZi9Xmew-VqchQ0",
   authDomain: "sasta-bazaar-b586a.firebaseapp.com",
@@ -11,485 +10,316 @@ const firebaseConfig = {
   measurementId: "G-CWL6RMZ37E"
 };
 
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-
-// App State (Local Storage)
-let cart = JSON.parse(localStorage.getItem("sb_cart")) || [];
-let wishlist = JSON.parse(localStorage.getItem("sb_wishlist")) || [];
-let compareList = [];
-let recentlyViewed = JSON.parse(localStorage.getItem("sb_recent")) || [];
-let searchHistory = JSON.parse(localStorage.getItem("sb_searches")) || ["Smart Watch", "Headphones", "Running Shoes"];
-let sastaCoins = Number(localStorage.getItem("sb_coins") || 50);
-
-let currentCategory = "all";
-let currentMaxBudget = 0;
-let appliedDiscount = 0;
-let appliedCouponCode = "";
-let selectedVariant = "Standard";
-let currentLang = "en";
-let activeModalProduct = { title: "", price: 0, oldPrice: 0, desc: "", img: "" };
-
-// Startup Initialization
-initApp();
-
-function initApp() {
-  initLocation();
-  initTheme();
-  updateCoinsUI();
-  updateWishlistBadge();
-  updateBadge();
-  autoFillSavedCustomer();
-  loadLiveProducts();
-  loadDynamicBanner();
-  renderRecentlyViewed();
-  startFlashTimer();
-  startBannerAutoSlide();
-}
-
-// ================= 1. NAVIGATION & VIEW SWITCHER =================
-function switchView(viewName) {
-  document.querySelectorAll(".app-view").forEach(v => v.classList.remove("active-view"));
-  const target = document.getElementById("view-" + viewName);
-  if (target) target.classList.add("active-view");
-
-  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-  const navBtn = document.getElementById("nav-" + viewName);
-  if (navBtn) navBtn.classList.add("active");
-
-  document.getElementById("search-suggestions").style.display = "none";
-  window.scrollTo({ top: 0, behavior: "smooth" });
-
-  if (viewName === "cart") {
-    document.getElementById("cart-body").style.display = "block";
-    document.getElementById("order-success").style.display = "none";
-    renderCart();
-  } else if (viewName === "deals") {
-    loadDealsView();
+let db = null;
+try {
+  if (typeof firebase !== "undefined") {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
   }
-}
+} catch (e) { console.log(e); }
 
-// ================= 2. DARK MODE & HINDI/ENGLISH SWITCH =================
-function initTheme() {
-  if (localStorage.getItem("sb_dark") === "1") {
-    document.body.classList.add("dark-mode");
-    document.getElementById("theme-btn").innerHTML = "&#9728;&#65039;";
+let cart = JSON.parse(localStorage.getItem("sb_cart") || "[]");
+let wishlist = JSON.parse(localStorage.getItem("sb_wishlist") || "[]");
+let recentlyViewed = JSON.parse(localStorage.getItem("sb_recent") || "[]");
+let searchHistory = JSON.parse(localStorage.getItem("sb_searches") || '["Smart Watch","Headphones","Shoes"]');
+let sastaCoins = Number(localStorage.getItem("sb_coins") || 50);
+let compareList = [], currentCategory = "all", currentMaxBudget = 0, appliedDiscount = 0, appliedCouponCode = "", selectedVariant = "Standard", currentLang = "en";
+let activeModalProduct = { title: "", price: 0, oldPrice: 0, desc: "" };
+
+const $ = id => document.getElementById(id);
+
+// Startup
+(function init() {
+  const loc = localStorage.getItem("sasta_bazaar_loc");
+  if (loc) { $("user-location").innerText = loc; if ($("menu-saved-loc")) $("menu-saved-loc").innerText = "Deliver to: " + loc; updateETA(); }
+  if (localStorage.getItem("sb_dark") === "1") { document.body.classList.add("dark-mode"); $("theme-btn").innerHTML = "&#9728;&#65039;"; }
+  const savedCust = JSON.parse(localStorage.getItem("sb_customer") || "null");
+  if (savedCust) { $("cust-name").value = savedCust.name || ""; $("cust-phone").value = savedCust.phone || ""; $("cust-address").value = savedCust.address || ""; }
+  updateCoinsUI(); updateWishlistBadge(); updateBadge(); renderRecentlyViewed(); loadLiveProducts(); loadDynamicBanner();
+  let sec = 9930;
+  setInterval(() => {
+    sec = sec > 0 ? sec - 1 : 9930;
+    const h = String(Math.floor(sec / 3600)).padStart(2, "0"), m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0"), s = String(sec % 60).padStart(2, "0");
+    if ($("flash-timer")) $("flash-timer").innerText = `${h}h : ${m}m : ${s}s`;
+  }, 1000);
+  let bIdx = 0;
+  setInterval(() => {
+    const sl = $("banner-slider");
+    if (sl && sl.style.display !== "none") { bIdx = (bIdx + 1) % 3; sl.scrollTo({ left: bIdx * (sl.clientWidth * 0.88), behavior: "smooth" }); }
+  }, 4000);
+})();
+
+// 1. Navigation & Theme
+function switchView(name) {
+  document.querySelectorAll(".app-view").forEach(v => v.classList.remove("active-view"));
+  if ($("view-" + name)) $("view-" + name).classList.add("active-view");
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  if ($("nav-" + name)) $("nav-" + name).classList.add("active");
+  $("search-suggestions").style.display = "none";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (name === "cart") { $("cart-body").style.display = "block"; $("order-success").style.display = "none"; renderCart(); }
+  if (name === "deals") {
+    const box = $("deals-list-container"); box.innerHTML = "";
+    document.querySelectorAll("#products-container .product-card").forEach(c => { const cl = c.cloneNode(true); cl.style.display = "flex"; box.appendChild(cl); });
   }
 }
 
 function toggleDarkMode() {
-  const isDark = document.body.classList.toggle("dark-mode");
-  localStorage.setItem("sb_dark", isDark ? "1" : "0");
-  document.getElementById("theme-btn").innerHTML = isDark ? "&#9728;&#65039;" : "&#127769;";
-  showToast(isDark ? "🌙 Dark Mode On" : "☀️ Light Mode On");
+  const dark = document.body.classList.toggle("dark-mode");
+  localStorage.setItem("sb_dark", dark ? "1" : "0");
+  $("theme-btn").innerHTML = dark ? "&#9728;&#65039;" : "&#127769;";
+  showToast(dark ? "🌙 Dark Mode On" : "☀️ Light Mode On");
 }
 
 function toggleLanguage() {
   currentLang = currentLang === "en" ? "hi" : "en";
-  document.getElementById("lang-btn").innerText = currentLang === "en" ? "HI" : "EN";
-
-  document.querySelectorAll("[data-en]").forEach(el => {
-    el.innerText = currentLang === "hi" ? el.getAttribute("data-hi") : el.getAttribute("data-en");
-  });
-
-  document.getElementById("search-input").placeholder =
-    currentLang === "hi" ? "घड़ी, जूते, मोबाइल खोजें..." : "Search watches, shoes, mobiles...";
+  $("lang-btn").innerText = currentLang === "en" ? "HI" : "EN";
+  document.querySelectorAll("[data-en]").forEach(el => el.innerText = el.getAttribute("data-" + currentLang));
+  $("search-input").placeholder = currentLang === "hi" ? "घड़ी, जूते, मोबाइल खोजें..." : "Search watches, shoes, mobiles...";
   showToast(currentLang === "hi" ? "🌐 भाषा: हिंदी" : "🌐 Language: English");
 }
 
-// ================= 3. LOCATION & EXPECTED DELIVERY =================
-function initLocation() {
-  const savedLoc = localStorage.getItem("sasta_bazaar_loc");
-  if (savedLoc) {
-    document.getElementById("user-location").innerText = savedLoc;
-    const menuLoc = document.getElementById("menu-saved-loc");
-    if (menuLoc) menuLoc.innerText = "Deliver to: " + savedLoc;
-    updateDeliveryETA();
-  }
-}
-
+// 2. Location
 function changeLocation() {
-  const current = localStorage.getItem("sasta_bazaar_loc") || "";
-  const newLoc = prompt("Apna Gaon / Shahar aur Pincode likhein (jaise: Giridih - 815318):", current);
-  if (newLoc && newLoc.trim() !== "") {
-    const cleanLoc = newLoc.trim();
-    localStorage.setItem("sasta_bazaar_loc", cleanLoc);
-    document.getElementById("user-location").innerText = cleanLoc;
-    const menuLoc = document.getElementById("menu-saved-loc");
-    if (menuLoc) menuLoc.innerText = "Deliver to: " + cleanLoc;
-    updateDeliveryETA();
-    showToast("📍 Location saved: " + cleanLoc);
+  const val = prompt("Apna Gaon / Shahar aur Pincode likhein:", localStorage.getItem("sasta_bazaar_loc") || "");
+  if (val && val.trim()) {
+    localStorage.setItem("sasta_bazaar_loc", val.trim());
+    $("user-location").innerText = val.trim();
+    if ($("menu-saved-loc")) $("menu-saved-loc").innerText = "Deliver to: " + val.trim();
+    updateETA(); showToast("📍 Location saved!");
   }
 }
-
-function updateDeliveryETA() {
-  const etaDate = new Date();
-  etaDate.setDate(etaDate.getDate() + 3);
-  const options = { weekday: "short", day: "numeric", month: "short" };
-  const etaEl = document.getElementById("delivery-eta");
-  if (etaEl) etaEl.innerText = "By " + etaDate.toLocaleDateString("en-IN", options);
+function updateETA() {
+  const d = new Date(); d.setDate(d.getDate() + 3);
+  if ($("delivery-eta")) $("delivery-eta").innerText = "By " + d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
 }
 
-// ================= 4. SEARCH, VOICE SEARCH & FILTERS =================
-function toggleHomeBanners(show) {
-  const catStrip = document.querySelector(".icon-cat-strip");
-  const banner = document.getElementById("banner-slider");
-  const quickStrip = document.getElementById("quick-strip-box");
-  const budgetStrip = document.querySelector(".budget-strip");
-
-  if (catStrip) catStrip.style.display = show ? "flex" : "none";
-  if (banner) banner.style.display = show ? "flex" : "none";
-  if (quickStrip) quickStrip.style.display = show ? "block" : "none";
-  if (budgetStrip) budgetStrip.style.display = show ? "flex" : "none";
+// 3. Search, Voice & Filters
+function toggleBanners(show) {
+  [".icon-cat-strip", "#banner-slider", "#quick-strip-box", ".budget-strip"].forEach(sel => {
+    const el = document.querySelector(sel);
+    if (el) el.style.display = show ? (sel === "#quick-strip-box" ? "block" : "flex") : "none";
+  });
 }
 
 function showSearchHistory() {
-  const drop = document.getElementById("search-suggestions");
-  const q = document.getElementById("search-input").value.trim();
-  if (q.length > 0 || searchHistory.length === 0) return;
-
-  let html = "<div style='padding:6px 12px; font-size:11px; color:#6b7280; font-weight:700;'>RECENT SEARCHES</div>";
-  searchHistory.slice(0, 4).forEach(term => {
-    html += `<div class="search-sug-item" onclick="applySearchTerm('${term.replace(/'/g, "\\'")}')">
-      <span>&#128337; ${term}</span><span style="color:#9ca3af;">&#8598;</span>
-    </div>`;
-  });
-  drop.innerHTML = html;
+  const drop = $("search-suggestions");
+  if ($("search-input").value.trim() || !searchHistory.length) return;
+  drop.innerHTML = "<div style='padding:6px 12px;font-size:11px;color:#6b7280;font-weight:700;'>RECENT SEARCHES</div>" +
+    searchHistory.slice(0, 4).map(t => `<div class="search-sug-item" onclick="applySearchTerm('${t.replace(/'/g, "\\'")}')"><span>&#128337; ${t}</span><span>&#8598;</span></div>`).join("");
   drop.style.display = "block";
 }
 
-function applySearchTerm(term) {
-  document.getElementById("search-input").value = term;
-  document.getElementById("search-suggestions").style.display = "none";
-  handleSearch();
-}
+function applySearchTerm(t) { $("search-input").value = t; $("search-suggestions").style.display = "none"; handleSearch(); }
 
 function handleSearch() {
-  const inputEl = document.getElementById("search-input");
-  const clearBtn = document.getElementById("clear-search");
-  const drop = document.getElementById("search-suggestions");
-  const query = inputEl.value.trim();
-
-  clearBtn.style.display = query.length > 0 ? "block" : "none";
-  drop.style.display = "none";
-
-  const homeView = document.getElementById("view-home");
-  if (!homeView.classList.contains("active-view") && query.length > 0) {
-    switchView("home");
-  }
-
-  if (query.length > 0) {
-    toggleHomeBanners(false);
-    currentCategory = "all";
-    document.getElementById("products-heading").innerText = 'Results for "' + query + '"';
-
-    if (query.length >= 3 && !searchHistory.includes(query)) {
-      searchHistory.unshift(query);
-      searchHistory = searchHistory.slice(0, 6);
-      localStorage.setItem("sb_searches", JSON.stringify(searchHistory));
-    }
+  const q = $("search-input").value.trim();
+  $("clear-search").style.display = q ? "block" : "none";
+  $("search-suggestions").style.display = "none";
+  if (!$("view-home").classList.contains("active-view") && q) switchView("home");
+  if (q) {
+    toggleBanners(false); currentCategory = "all"; $("products-heading").innerText = 'Results for "' + q + '"';
+    if (q.length >= 3 && !searchHistory.includes(q)) { searchHistory.unshift(q); searchHistory = searchHistory.slice(0, 5); localStorage.setItem("sb_searches", JSON.stringify(searchHistory)); }
   } else {
-    toggleHomeBanners(true);
-    document.querySelectorAll(".icon-cat").forEach((c, idx) => c.classList.toggle("active", idx === 0));
-    document.getElementById("products-heading").innerText = "Recommended For You";
+    toggleBanners(true); document.querySelectorAll(".icon-cat").forEach((c, i) => c.classList.toggle("active", i === 0)); $("products-heading").innerText = "Recommended For You";
   }
-
   filterProducts();
 }
 
-function clearSearch() {
-  document.getElementById("search-input").value = "";
-  document.getElementById("clear-search").style.display = "none";
-  document.getElementById("search-suggestions").style.display = "none";
-  currentCategory = "all";
-  toggleHomeBanners(true);
-  document.querySelectorAll(".icon-cat").forEach((c, idx) => c.classList.toggle("active", idx === 0));
-  document.getElementById("products-heading").innerText = "Recommended For You";
-  filterProducts();
-}
+function clearSearch() { $("search-input").value = ""; handleSearch(); }
 
 function startVoiceSearch() {
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRec) {
-    alert("Aapke browser mein Voice Search support nahi hai. Type karke search karein.");
-    return;
-  }
-  const rec = new SpeechRec();
-  rec.lang = "en-IN";
-  showToast("🎤 Boliye... (jaise: Smart Watch)");
-  rec.onresult = function(e) {
-    const spoken = e.results[0][0].transcript;
-    document.getElementById("search-input").value = spoken;
-    handleSearch();
-  };
-  rec.start();
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return alert("Voice Search is browser mein support nahi hai.");
+  const r = new SR(); r.lang = "en-IN"; showToast("🎤 Boliye...");
+  r.onresult = e => { $("search-input").value = e.results[0][0].transcript; handleSearch(); };
+  r.start();
 }
 
-function selectCategory(category, el) {
-  currentCategory = category;
+function selectCategory(cat, el) {
+  currentCategory = cat;
   document.querySelectorAll(".icon-cat").forEach(c => c.classList.remove("active"));
   if (el) el.classList.add("active");
-
-  const titles = {
-    all: "Recommended For You",
-    mobiles: "Mobiles & Accessories",
-    fashion: "Fashion, Shoes & Bags",
-    electronics: "Electronics & Gadgets",
-    home: "Home & Kitchen Essentials",
-    daily: "Daily Needs & Groceries"
-  };
-  document.getElementById("products-heading").innerText = titles[category] || "Top Products";
+  const names = { all: "Recommended For You", mobiles: "Mobiles & Accessories", fashion: "Fashion & Shoes", electronics: "Electronics", home: "Home & Kitchen", daily: "Daily Needs" };
+  $("products-heading").innerText = names[cat] || "Products";
   filterProducts();
 }
 
-function jumpToCategory(category) {
+function jumpToCategory(cat) {
   switchView("home");
-  const mapIndex = { all: 0, mobiles: 1, fashion: 2, electronics: 3, home: 4, daily: 5 };
-  const idx = mapIndex[category] !== undefined ? mapIndex[category] : 0;
-  selectCategory(category, document.querySelectorAll(".icon-cat")[idx]);
+  const idx = { all: 0, mobiles: 1, fashion: 2, electronics: 3, home: 4, daily: 5 }[cat] || 0;
+  selectCategory(cat, document.querySelectorAll(".icon-cat")[idx]);
 }
 
-function filterByBudget(maxPrice, btn) {
-  currentMaxBudget = maxPrice;
+function filterByBudget(max, btn) {
+  currentMaxBudget = max;
   document.querySelectorAll(".budget-chip").forEach(b => b.classList.remove("active"));
   if (btn) btn.classList.add("active");
   filterProducts();
 }
 
 function sortProducts() {
-  const mode = document.getElementById("sort-select").value;
-  const container = document.getElementById("products-container");
-  const cards = Array.from(container.querySelectorAll(".product-card"));
-
-  cards.sort((a, b) => {
-    const pA = Number(a.getAttribute("data-price") || 0);
-    const pB = Number(b.getAttribute("data-price") || 0);
-    const dA = Number(a.getAttribute("data-discount") || 0);
-    const dB = Number(b.getAttribute("data-discount") || 0);
-    if (mode === "low") return pA - pB;
-    if (mode === "high") return pB - pA;
-    if (mode === "discount") return dB - dA;
-    return 0;
-  });
-
-  cards.forEach(card => container.appendChild(card));
+  const mode = $("sort-select").value, box = $("products-container");
+  Array.from(box.querySelectorAll(".product-card")).sort((a, b) => {
+    const pA = +a.dataset.price || 0, pB = +b.dataset.price || 0, dA = +a.dataset.discount || 0, dB = +b.dataset.discount || 0;
+    return mode === "low" ? pA - pB : mode === "high" ? pB - pA : mode === "discount" ? dB - dA : 0;
+  }).forEach(c => box.appendChild(c));
 }
 
 function filterProducts() {
-  const input = document.getElementById("search-input").value.trim().toLowerCase();
-  const cards = document.querySelectorAll("#products-container .product-card");
-  let visibleCount = 0;
-
-  cards.forEach(card => {
-    const title = card.querySelector("h4").innerText.toLowerCase();
-    const sub = card.querySelector(".card-sub").innerText.toLowerCase();
-    const cat = (card.getAttribute("data-category") || "").toLowerCase();
-    const price = Number(card.getAttribute("data-price") || 0);
-
-    const matchesSearch = title.includes(input) || sub.includes(input);
-    const matchesCategory = currentCategory === "all" || cat === currentCategory;
-    const matchesBudget = currentMaxBudget === 0 || price <= currentMaxBudget;
-
-    if (matchesSearch && matchesCategory && matchesBudget) {
-      card.style.display = "flex";
-      visibleCount++;
-    } else {
-      card.style.display = "none";
-    }
+  const q = $("search-input").value.trim().toLowerCase();
+  let count = 0;
+  document.querySelectorAll("#products-container .product-card").forEach(card => {
+    const ok = (card.querySelector("h4").innerText.toLowerCase().includes(q) || card.querySelector(".card-sub").innerText.toLowerCase().includes(q)) &&
+      (currentCategory === "all" || (card.dataset.category || "").toLowerCase() === currentCategory) &&
+      (currentMaxBudget === 0 || (+card.dataset.price || 0) <= currentMaxBudget);
+    card.style.display = ok ? "flex" : "none";
+    if (ok) count++;
   });
-
-  const countLabel = document.getElementById("product-count-label");
-  if (countLabel) countLabel.innerText = visibleCount + " Items";
+  if ($("product-count-label")) $("product-count-label").innerText = count + " Items";
 }
 
-// ================= 5. FIREBASE LIVE PRODUCTS & BANNER =================
+// 4. Firebase Live Products & Banner
 function loadLiveProducts() {
-  const container = document.getElementById("products-container");
-  if (!container) return;
-
-  db.collection("products").orderBy("createdAt", "desc").onSnapshot(snapshot => {
-    container.querySelectorAll(".dynamic-product").forEach(el => el.remove());
-
-    snapshot.forEach(doc => {
-      const p = doc.data();
-      const cat = (p.category || "electronics").toLowerCase();
-      const oldPrice = Number(p.oldPrice) || (Number(p.price) + 300);
-      const price = Number(p.price) || 0;
-      const discount = oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 20;
-      const safeName = String(p.name || "Product").replace(/'/g, "\\'");
-      const desc = p.description || p.category || "Premium Quality Product";
-      const outOfStock = p.inStock === false;
-      const isWished = wishlist.some(w => w.name === p.name);
-
-      const cardHTML = `
-        <div class="product-card dynamic-product" data-price="${price}" data-discount="${discount}" data-category="${cat}" data-desc="${desc.replace(/"/g, '&quot;')}">
-          <span class="discount-tag">${discount}% OFF</span>
-          <button class="wish-heart-btn" onclick="toggleWishlist('${safeName}', ${price}, this)">${isWished ? '&#10084;&#65039;' : '&#129293;'}</button>
-          ${outOfStock ? '<span class="out-of-stock-badge">Out of Stock</span>' : ''}
-          <div class="img-box" onclick="openProductDetail(this)">
-            <img alt="${p.name}" src="${p.image}">
-          </div>
+  if (!db) return;
+  db.collection("products").orderBy("createdAt", "desc").onSnapshot(snap => {
+    const box = $("products-container");
+    box.querySelectorAll(".dynamic-product").forEach(e => e.remove());
+    snap.forEach(doc => {
+      const p = doc.data(), price = +p.price || 0, old = +p.oldPrice || price + 300;
+      const disc = old > price ? Math.round(((old - price) / old) * 100) : 20;
+      const sName = String(p.name || "Item").replace(/'/g, "\\'"), desc = p.description || p.category || "Best Quality";
+      const out = p.inStock === false, wished = wishlist.some(w => w.name === p.name);
+      box.insertAdjacentHTML("afterbegin", `
+        <div class="product-card dynamic-product" data-price="${price}" data-discount="${disc}" data-category="${(p.category || 'electronics').toLowerCase()}" data-desc="${desc.replace(/"/g, '&quot;')}">
+          <span class="discount-tag">${disc}% OFF</span>
+          <button class="wish-heart-btn" onclick="toggleWishlist('${sName}',${price},this)">${wished ? '&#10084;&#65039;' : '&#129293;'}</button>
+          ${out ? '<span class="out-of-stock-badge">Out of Stock</span>' : ''}
+          <div class="img-box" onclick="openProductDetail(this)"><img alt="${p.name}" src="${p.image}"></div>
           <div class="card-body">
             <div class="rating-pill">&#11088; 4.6 <span>(98)</span></div>
             <h4 onclick="openProductDetail(this)">${p.name}</h4>
-            <p class="card-sub">${desc.substring(0, 28)}${desc.length > 28 ? '...' : ''}</p>
-            <div class="price-line">
-              <span class="price-now">&#8377;${price}</span>
-              <span class="price-old">&#8377;${oldPrice}</span>
-            </div>
+            <p class="card-sub">${desc.slice(0, 28)}</p>
+            <div class="price-line"><span class="price-now">&#8377;${price}</span><span class="price-old">&#8377;${old}</span></div>
             <div class="free-del-tag">${price >= 499 ? '&#10003; Free Delivery &bull; COD' : '+ &#8377;40 Delivery'}</div>
             <div class="card-btn-row">
-              <button class="add-btn" ${outOfStock ? 'disabled' : `onclick="addToCart('${safeName}', ${price})"`}>
-                ${outOfStock ? 'Out of Stock' : 'Add to Cart'}
-              </button>
-              <button class="cmp-mini-btn" onclick="toggleCompare('${safeName}', ${price}, ${oldPrice}, '${desc.substring(0, 35).replace(/'/g, '')}')" title="Compare">&#9878;&#65039;</button>
+              <button class="add-btn" ${out ? 'disabled' : `onclick="addToCart('${sName}',${price})"`}>${out ? 'Out of Stock' : 'Add to Cart'}</button>
+              <button class="cmp-mini-btn" onclick="toggleCompare('${sName}',${price},${old},'${desc.slice(0, 30).replace(/'/g, '')}')">&#9878;&#65039;</button>
             </div>
           </div>
-        </div>
-      `;
-      container.insertAdjacentHTML("afterbegin", cardHTML);
+        </div>`);
     });
-
     filterProducts();
   });
 }
 
 function loadDynamicBanner() {
+  if (!db) return;
   db.collection("settings").doc("banner").onSnapshot(doc => {
-    if (doc.exists) {
-      const data = doc.data();
-      const firstSlide = document.querySelector(".slide-orange");
-      if (firstSlide && data.title) {
-        firstSlide.querySelector("h2").innerText = data.title;
-        if (data.subtitle) firstSlide.querySelector("p").innerHTML = data.subtitle;
-      }
+    if (doc.exists && doc.data().title) {
+      const s = document.querySelector(".slide-orange");
+      if (s) { s.querySelector("h2").innerText = doc.data().title; if (doc.data().subtitle) s.querySelector("p").innerHTML = doc.data().subtitle; }
     }
   });
 }
 
-function loadDealsView() {
-  const dealsBox = document.getElementById("deals-list-container");
-  const homeCards = document.querySelectorAll("#products-container .product-card");
-  if (!dealsBox) return;
-  dealsBox.innerHTML = "";
-  homeCards.forEach(card => {
-    const clone = card.cloneNode(true);
-    clone.style.display = "flex";
-    dealsBox.appendChild(clone);
-  });
-}
-
-// ================= 6. WISHLIST, COMPARE & RECENTLY VIEWED =================
+// 5. Wishlist, Compare & Recent
 function toggleWishlist(name, price, btn) {
-  const idx = wishlist.findIndex(item => item.name === name);
-  if (idx >= 0) {
-    wishlist.splice(idx, 1);
-    if (btn) btn.innerHTML = "&#129293;";
-    showToast("Removed from Wishlist");
-  } else {
-    wishlist.push({ name: name, price: price });
-    if (btn) btn.innerHTML = "&#10084;&#65039;";
-    showToast("❤️ Saved to Wishlist!");
-  }
-  localStorage.setItem("sb_wishlist", JSON.stringify(wishlist));
-  updateWishlistBadge();
+  const i = wishlist.findIndex(w => w.name === name);
+  if (i >= 0) { wishlist.splice(i, 1); if (btn) btn.innerHTML = "&#129293;"; showToast("Removed from Wishlist"); }
+  else { wishlist.push({ name, price }); if (btn) btn.innerHTML = "&#10084;&#65039;"; showToast("❤️ Saved to Wishlist!"); }
+  localStorage.setItem("sb_wishlist", JSON.stringify(wishlist)); updateWishlistBadge();
 }
-
-function updateWishlistBadge() {
-  const el = document.getElementById("wish-count");
-  if (el) el.innerText = wishlist.length;
-}
+function updateWishlistBadge() { if ($("wish-count")) $("wish-count").innerText = wishlist.length; }
 
 function openWishlistModal() {
-  let html = "";
-  if (wishlist.length === 0) {
-    html = "<p style='text-align:center; color:#6b7280; padding:20px;'>Aapki Wishlist abhi khali hai. Pasand ke items par &#129293; dabayein!</p>";
-  } else {
-    wishlist.forEach((item, i) => {
-      html += `
-        <div class="cart-item">
-          <div><b>${item.name}</b><br><span style="color:#16a34a;">&#8377;${item.price}</span></div>
-          <div style="display:flex; gap:6px;">
-            <button class="add-btn" style="padding:6px 10px;" onclick="addToCart('${item.name.replace(/'/g, "\\'")}', ${item.price}); closeInfoModal();">Move to Cart</button>
-            <button class="qty-btn" onclick="wishlist.splice(${i},1); localStorage.setItem('sb_wishlist', JSON.stringify(wishlist)); updateWishlistBadge(); openWishlistModal();">&#10006;</button>
-          </div>
-        </div>
-      `;
-    });
-  }
-  showInfoModal("❤️ My Saved Wishlist", html);
+  const html = wishlist.length ? wishlist.map((w, i) => `<div class="cart-item"><div><b>${w.name}</b><br><span style="color:#16a34a;">&#8377;${w.price}</span></div><div><button class="add-btn" style="padding:6px 10px;" onclick="addToCart('${w.name.replace(/'/g, "\\'")}',${w.price});closeInfoModal();">Cart</button> <button class="qty-btn" onclick="wishlist.splice(${i},1);localStorage.setItem('sb_wishlist',JSON.stringify(wishlist));updateWishlistBadge();openWishlistModal();">&#10006;</button></div></div>`).join("") : "<p style='text-align:center;padding:16px;'>Wishlist khali hai!</p>";
+  showInfoModal("❤️ My Wishlist", html);
 }
 
 function toggleCompare(name, price, oldPrice, specs) {
-  const idx = compareList.findIndex(c => c.name === name);
-  if (idx >= 0) {
-    compareList.splice(idx, 1);
-    showToast("Removed from Compare");
-  } else {
-    if (compareList.length >= 2) compareList.shift();
-    compareList.push({ name, price, oldPrice, specs });
-    showToast("⚖️ Added to Compare (" + compareList.length + "/2)");
-  }
-  document.getElementById("compare-count").innerText = compareList.length;
+  const i = compareList.findIndex(c => c.name === name);
+  if (i >= 0) compareList.splice(i, 1);
+  else { if (compareList.length >= 2) compareList.shift(); compareList.push({ name, price, oldPrice, specs }); }
+  $("compare-count").innerText = compareList.length;
+  showToast("⚖️ Compare (" + compareList.length + "/2)");
 }
 
 function openCompareModal() {
-  if (compareList.length < 2) {
-    showInfoModal("⚖️ Compare Products", "<p style='text-align:center; padding:16px; color:#4b5563;'>Tulna karne ke liye kisi bhi 2 products par <b>&#9878;&#65039;</b> button dabayein!</p>");
-    return;
-  }
-  const [p1, p2] = compareList;
-  const html = `
-    <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">
-      <tr style="background:#f3f4f6;"><th style="padding:8px;">Feature</th><th style="padding:8px;">${p1.name}</th><th style="padding:8px;">${p2.name}</th></tr>
-      <tr><td style="padding:8px; border-bottom:1px solid #eee;"><b>Offer Price</b></td><td style="padding:8px; color:#16a34a; font-weight:bold;">&#8377;${p1.price}</td><td style="padding:8px; color:#16a34a; font-weight:bold;">&#8377;${p2.price}</td></tr>
-      <tr><td style="padding:8px; border-bottom:1px solid #eee;"><b>MRP</b></td><td style="padding:8px;"><del>&#8377;${p1.oldPrice}</del></td><td style="padding:8px;"><del>&#8377;${p2.oldPrice}</del></td></tr>
-      <tr><td style="padding:8px;"><b>Highlights</b></td><td style="padding:8px;">${p1.specs}</td><td style="padding:8px;">${p2.specs}</td></tr>
-    </table>
-  `;
-  showInfoModal("⚖️ Side-by-Side Comparison", html);
-}
-
-function addRecentlyViewed(title, price, oldPrice, desc) {
-  recentlyViewed = recentlyViewed.filter(r => r.title !== title);
-  recentlyViewed.unshift({ title, price, oldPrice, desc });
-  recentlyViewed = recentlyViewed.slice(0, 6);
-  localStorage.setItem("sb_recent", JSON.stringify(recentlyViewed));
-  renderRecentlyViewed();
+  if (compareList.length < 2) return showInfoModal("⚖️ Compare", "<p style='text-align:center;padding:14px;'>Kisi bhi 2 products par &#9878;&#65039; dabayein!</p>");
+  const [a, b] = compareList;
+  showInfoModal("⚖️ Comparison", `<table style="width:100%;font-size:13px;border-collapse:collapse;"><tr style="background:#f3f4f6;"><th style="padding:8px;">Info</th><th>${a.name}</th><th>${b.name}</th></tr><tr><td style="padding:8px;"><b>Price</b></td><td style="color:#16a34a;"><b>&#8377;${a.price}</b></td><td style="color:#16a34a;"><b>&#8377;${b.price}</b></td></tr><tr><td style="padding:8px;"><b>MRP</b></td><td><del>&#8377;${a.oldPrice}</del></td><td><del>&#8377;${b.oldPrice}</del></td></tr><tr><td style="padding:8px;"><b>Specs</b></td><td>${a.specs}</td><td>${b.specs}</td></tr></table>`);
 }
 
 function renderRecentlyViewed() {
-  const box = document.getElementById("recently-viewed-box");
-  const list = document.getElementById("recently-viewed-list");
-  if (!box || !list || recentlyViewed.length === 0) return;
-
-  box.style.display = "block";
-  list.innerHTML = "";
-  recentlyViewed.forEach(item => {
-    list.innerHTML += `
-      <div class="mini-deal-card" onclick="openQuickProduct('${item.title.replace(/'/g, "\\'")}', ${item.price}, ${item.oldPrice}, '${item.desc.replace(/'/g, "\\'")}')">
-        <div class="mini-img">&#128717;</div>
-        <p>${item.title}</p>
-        <b>&#8377;${item.price}</b>
-      </div>
-    `;
-  });
+  if (!recentlyViewed.length || !$("recently-viewed-box")) return;
+  $("recently-viewed-box").style.display = "block";
+  $("recently-viewed-list").innerHTML = recentlyViewed.map(r => `<div class="mini-deal-card" onclick="openQuickProduct('${r.title.replace(/'/g, "\\'")}',${r.price},${r.oldPrice},'${r.desc.replace(/'/g, "\\'")}')"><div class="mini-img">&#128717;</div><p>${r.title}</p><b>&#8377;${r.price}</b></div>`).join("");
 }
 
-// ================= 7. PRODUCT DETAIL MODAL & VARIANTS =================
+// 6. Product Detail Modal
 function openProductDetail(el) {
-  const card = el.closest(".product-card");
-  const title = card.querySelector("h4").innerText;
-  const imgSrc = card.querySelector("img").src;
-  const desc = card.getAttribute("data-desc") || card.querySelector(".card-sub").innerText;
-  const priceText = card.querySelector(".price-now").innerText;
-  const mrpText = card.querySelector(".price-old").innerText;
-  const price = Number(priceText.replace(/[^0-9]/g, ""));
-  const oldPrice = Number(mrpText.replace(/[^0-9]/g, ""));
-  const isOut = card.querySelector(".add-btn").disabled;
+  const c = el.closest(".product-card"), title = c.querySelector("h4").innerText, img = c.querySelector("img").src;
+  const desc = c.dataset.desc || c.querySelector(".card-sub").innerText, price = +c.querySelector(".price-now").innerText.replace(/\D/g, ""), old = +c.querySelector(".price-old").innerText.replace(/\D/g, "");
+  const out = c.querySelector(".add-btn").disabled;
+  activeModalProduct = { title, price, oldPrice: old, desc };
+  recentlyViewed = [{ title, price, oldPrice: old, desc }, ...recentlyViewed.filter(r => r.title !== title)].slice(0, 5);
+  localStorage.setItem("sb_recent", JSON.stringify(recentlyViewed)); renderRecentlyViewed();
 
-  activeModalProduct = { title, price, oldPrice, desc, img: imgSrc };
-  addRecentlyViewed(title, price, oldPrice, desc);
+  $("pm-title").innerText = title; $("pm-img").src = img; $("pm-desc").innerText = desc;
+  $("pm-price").innerText = "₹" + price; $("pm-mrp").innerText = "₹" + old; $("pm-pin-msg").innerText = "";
+  selectedVariant = "Standard"; document.querySelectorAll(".var-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
 
-  document.getElementById("pm-title").innerText = title;
-  doc
+  const addB = $("pm-add-btn"), buyB = $("pm-buy-btn");
+  addB.disabled = out; buyB.style.display = out ? "none" : "block";
+  addB.innerHTML = out ? "Out of Stock" : "&#128722; Add to Cart";
+  addB.onclick = () => { addToCart(title + " (" + selectedVariant + ")", price); closeProductDetail(); };
+  buyB.onclick = () => { addToCart(title + " (" + selectedVariant + ")", price); closeProductDetail(); switchView("cart"); };
+  $("product-modal").style.display = "flex";
+}
+
+function openQuickProduct(title, price, old, desc) {
+  activeModalProduct = { title, price, oldPrice: old, desc };
+  $("pm-title").innerText = title; $("pm-img").src = "https://via.placeholder.com/200x200?text=" + encodeURIComponent(title);
+  $("pm-desc").innerText = desc; $("pm-price").innerText = "₹" + price; $("pm-mrp").innerText = "₹" + old;
+  $("pm-add-btn").disabled = false; $("pm-buy-btn").style.display = "block";
+  $("pm-add-btn").onclick = () => { addToCart(title, price); closeProductDetail(); };
+  $("pm-buy-btn").onclick = () => { addToCart(title, price); closeProductDetail(); switchView("cart"); };
+  $("product-modal").style.display = "flex";
+}
+
+function closeProductDetail() { $("product-modal").style.display = "none"; }
+function selectVariant(btn) { document.querySelectorAll(".var-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); selectedVariant = btn.innerText; }
+function checkPincodeCOD() {
+  const p = $("pm-pincode").value.trim();
+  $("pm-pin-msg").innerHTML = (p.length === 6 && !isNaN(p)) ? `<span style='color:#16a34a;font-weight:bold;'>✅ Pincode ${p} par COD & Express Delivery uplabdh hai!</span>` : "<span style='color:#dc2626;'>Sahi 6-digit Pincode dalein.</span>";
+}
+function shareProductWhatsApp() { window.open("https://wa.me/?text=" + encodeURIComponent(`Sasta Bazaar Deal: *${activeModalProduct.title}* sirf *Rs.${activeModalProduct.price}* mein! ${window.location.href}`), "_blank"); }
+function inquireBulkOrder() { window.open("https://wa.me/" + shopWhatsAppNumber + "?text=" + encodeURIComponent(`Namaste! Mujhe *${activeModalProduct.title}* bulk/wholesale mein chahiye.`), "_blank"); }
+
+// 7. Coins, Spin & Rewards
+function updateCoinsUI() { localStorage.setItem("sb_coins", sastaCoins); if ($("header-coins")) $("header-coins").innerText = sastaCoins; if ($("avail-coins-lbl")) $("avail-coins-lbl").innerText = sastaCoins; if ($("coins-val-lbl")) $("coins-val-lbl").innerText = sastaCoins; }
+function openWalletModal() { showInfoModal("🪙 Sasta Coins", `<div style="text-align:center;padding:12px;"><div style="font-size:40px;">&#129689;</div><h2 style="color:#d97706;">${sastaCoins} Coins</h2><p style="font-size:13px;margin:8px 0 14px;">1 Coin = &#8377;1 Discount in Cart!</p><button class="primary-app-btn" onclick="claimDailyBonus()">+10 Daily Bonus Lein</button></div>`); }
+function claimDailyBonus() {
+  const t = new Date().toDateString();
+  if (localStorage.getItem("sb_checkin") === t) return showToast("Aaj ka bonus mil chuka hai!");
+  sastaCoins += 10; localStorage.setItem("sb_checkin", t); updateCoinsUI(); showToast("🎉 +10 Sasta Coins mile!");
+}
+function openSpinModal() { showInfoModal("🎰 Spin & Win", `<div style="text-align:center;padding:12px;"><div id="sp-ic" style="font-size:60px;transition:1s;">&#127921;</div><p style="margin:8px 0 12px;font-size:13px;">Jeetein Coins ya Coupon!</p><button class="primary-app-btn" onclick="spinNow()">Spin Now</button><div id="sp-res" style="margin-top:10px;font-weight:bold;color:#16a34a;"></div></div>`); }
+function spinNow() {
+  if ($("sp-ic")) $("sp-ic").style.transform = "rotate(720deg)";
+  setTimeout(() => { sastaCoins += 20; updateCoinsUI(); if ($("sp-res")) $("sp-res").innerText = "🎉 Badhai ho! 20 Sasta Coins jeete!"; }, 700);
+}
+
+// 8. Cart, Coupons & Checkout
+function saveCart() { localStorage.setItem("sb_cart", JSON.stringify(cart)); updateBadge(); }
+function updateBadge() { if ($("cart-count")) $("cart-count").innerText = cart.reduce((s, i) => s + i.qty, 0); }
+function addToCart(name, price) {
+  const item = cart.find(c => c.name === name);
+  if (item) item.qty++; else cart.push({ name, price, qty: 1 });
+  saveCart(); showToast("✅ Added to Cart!");
+}
+function copyCoupon(c) { if (navigator.clipboard) navigator.clipboard.writeText(c); showToast("🎟️ Copied: " + c); }
+function applyCoupon() {
+  const code = $("coupon-input").value.trim().toUpperCase();
+  if (code === "SASTA50" || code === "WELCOME50") { appliedDiscount = 50; appliedCouponCode = code; showToast("🎉 
