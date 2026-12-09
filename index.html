@@ -2,168 +2,388 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sasta Bazaar - Pro Store</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sasta Bazaar - Online Shopping App</title>
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
-  <div class="header">
-    <div class="top-bar">
-      <h1>SASTA BAZAAR</h1>
-      <div style="display:flex; gap:8px;">
-        <button class="track-top-btn" onclick="openTrackModal()">&#128230; Track</button>
-        <button class="cart-badge" onclick="openCart()">&#128722; Cart: <span id="cart-count">0</span></button>
+  <!-- 1. TOP APP HEADER (Amazon / Flipkart Style) -->
+  <header class="app-header">
+    <div class="brand-row">
+      <div class="brand-logo" onclick="switchView('home')">
+        <span class="logo-icon">&#128717;</span>
+        <span class="logo-text">Sasta<b>Bazaar</b></span>
+      </div>
+      <div class="header-pills">
+        <span class="pill-tag">&#9889; Fast Delivery</span>
+        <button class="icon-circle-btn" onclick="switchView('orders')" title="Track Order">&#128230;</button>
       </div>
     </div>
-    <p>Har Shopping Ab Sasti! (&#8377;499+ par Free Delivery)</p>
-    <input type="text" id="search-input" class="search-box" placeholder="Search Products..." onkeyup="filterProducts()">
 
-    <div class="categories">
-      <button class="cat-btn active" onclick="setCategory('all', this)">All</button>
-      <button class="cat-btn" onclick="setCategory('electronics', this)">Electronics</button>
-      <button class="cat-btn" onclick="setCategory('fashion', this)">Fashion</button>
-      <button class="cat-btn" onclick="setCategory('home', this)">Home</button>
-    </div>
-  </div>
-
-  <div class="banner">
-    <h3>Mega Bumper Sale is Live!</h3>
-    <p>Use Code <b>SASTA50</b> for Extra &#8377;50 OFF</p>
-    <button class="shop-btn" onclick="scrollToDeals()">Start Shopping</button>
-  </div>
-
-  <h3 id="deals" class="section-title">Top Deals For You</h3>
-
-  <div class="products" id="products-container">
-    <div class="card" data-category="electronics" data-desc="High quality wireless headphones with deep bass, noise isolation and 20 hours battery backup.">
-      <span class="discount-badge">47% OFF</span>
-      <img class="product-img" onclick="openProductDetail(this)" alt="Wireless Headphones" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23eef2ff'/><path d='M25 55v-8a25 25 0 0 1 50 0v8' fill='none' stroke='%232563eb' stroke-width='7' stroke-linecap='round'/><rect x='18' y='48' width='12' height='24' rx='6' fill='%231e3a8a'/><rect x='70' y='48' width='12' height='24' rx='6' fill='%231e3a8a'/></svg>">
-      <h4 onclick="openProductDetail(this)">Wireless Headphones</h4>
-      <p class="desc">Deep Bass | 20Hr Battery</p>
-      <div class="price-row">
-        <span class="mrp">&#8377;1,499</span>
-        <span class="price">&#8377;799</span>
-      </div>
-      <button class="cart-btn" onclick="addToCart('Wireless Headphones', 799)">Add to Cart</button>
+    <!-- Search Bar -->
+    <div class="search-wrapper">
+      <span class="search-icon">&#128269;</span>
+      <input type="text" id="search-input" placeholder="Search mobiles, fashion, watches..." onkeyup="handleSearch()">
+      <button id="clear-search" class="clear-search-btn" onclick="clearSearch()" style="display:none;">&#10006;</button>
     </div>
 
-    <div class="card" data-category="electronics" data-desc="Full touch display smart watch with heart rate monitor, step counter and call notifications.">
-      <span class="discount-badge">48% OFF</span>
-      <img class="product-img" onclick="openProductDetail(this)" alt="Smart Watch" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23fef9c3'/><rect x='38' y='12' width='24' height='76' rx='6' fill='%23475569'/><rect x='26' y='26' width='48' height='48' rx='12' fill='%230f172a' stroke='%23eab308' stroke-width='3'/><text x='50' y='54' font-size='12' fill='%2338bdf8' text-anchor='middle' font-family='sans-serif'>10:30</text></svg>">
-      <h4 onclick="openProductDetail(this)">Smart Watch</h4>
-      <p class="desc">Heart Rate &amp; Call Alert</p>
-      <div class="price-row">
-        <span class="mrp">&#8377;2,499</span>
-        <span class="price">&#8377;1,299</span>
-      </div>
-      <button class="cart-btn" onclick="addToCart('Smart Watch', 1299)">Add to Cart</button>
+    <!-- Delivery Location Strip -->
+    <div class="location-bar" onclick="changeLocation()">
+      <span>&#128205; Deliver to <b id="user-location">Set Pincode / Village</b></span>
+      <span class="loc-change">Change &#9662;</span>
     </div>
+  </header>
 
-    <div class="card" data-category="fashion" data-desc="Ultra lightweight breathable mesh running shoes with cushioned sole for daily comfort.">
-      <span class="discount-badge">50% OFF</span>
-      <img class="product-img" onclick="openProductDetail(this)" alt="Running Shoes" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23ecfdf5'/><path d='M18 65h64v8H18z' fill='%23cbd5e1'/><path d='M20 65c2-15 16-22 28-14l14 8h18v6H20z' fill='%232563eb'/></svg>">
-      <h4 onclick="openProductDetail(this)">Running Shoes</h4>
-      <p class="desc">Lightweight &amp; Comfortable</p>
-      <div class="price-row">
-        <span class="mrp">&#8377;1,299</span>
-        <span class="price">&#8377;649</span>
-      </div>
-      <button class="cart-btn" onclick="addToCart('Running Shoes', 649)">Add to Cart</button>
-    </div>
+  <!-- 2. MAIN APP CONTENT AREA -->
+  <main class="app-content">
 
-    <div class="card" data-category="fashion" data-desc="30 Liter water-resistant travel and college backpack with laptop compartment.">
-      <span class="discount-badge">50% OFF</span>
-      <img class="product-img" onclick="openProductDetail(this)" alt="Travel Backpack" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23fff1f2'/><rect x='28' y='26' width='44' height='54' rx='12' fill='%23e11d48'/><rect x='36' y='48' width='28' height='22' rx='6' fill='%23be123c'/><path d='M40 26v-5a10 10 0 0 1 20 0v5' fill='none' stroke='%23881337' stroke-width='4'/></svg>">
-      <h4 onclick="openProductDetail(this)">Travel Backpack</h4>
-      <p class="desc">Waterproof 30L Bag</p>
-      <div class="price-row">
-        <span class="mrp">&#8377;999</span>
-        <span class="price">&#8377;499</span>
-      </div>
-      <button class="cart-btn" onclick="addToCart('Travel Backpack', 499)">Add to Cart</button>
-    </div>
-  </div>
-
-  <div class="footer">
-    Sasta Bazaar &ndash; Apni Apni Online Dukaan
-  </div>
-
-  <!-- Product Detail Popup Modal -->
-  <div id="product-modal" class="modal-overlay">
-    <div class="modal-box" style="text-align:center;">
-      <div class="modal-header">
-        <h3 id="pm-title" style="margin:0;">Product Details</h3>
-        <button class="close-btn" onclick="closeProductDetail()">&#10006;</button>
-      </div>
-      <img id="pm-img" src="" alt="" style="width:180px; height:180px; object-fit:contain; border-radius:12px; margin:12px auto; background:#f8fafc; padding:8px;">
-      <p id="pm-desc" style="color:#4b5563; font-size:14px; line-height:1.5; margin:8px 0;"></p>
-      <div style="margin:12px 0; font-size:18px;">
-        <span id="pm-mrp" class="mrp"></span>
-        <span id="pm-price" class="price" style="font-size:22px;"></span>
-      </div>
-      <button id="pm-add-btn" class="whatsapp-btn" style="background:#ff9f00; color:#111;">&#128722; Add to Cart</button>
-    </div>
-  </div>
-
-  <!-- Order Tracking Modal -->
-  <div id="track-modal" class="modal-overlay">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 style="margin:0;">&#128230; Track Your Order</h3>
-        <button class="close-btn" onclick="closeTrackModal()">&#10006;</button>
-      </div>
-      <p style="font-size:13px; color:#6b7280; margin-top:6px;">Apna Order ID (jaise #SB4087) ya Mobile Number dalein:</p>
-      <input type="text" id="track-input" placeholder="Order ID ya Phone Number..." style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px; margin-bottom:10px;">
-      <button class="shop-btn" style="width:100%;" onclick="trackOrder()">Status Check Karein</button>
-      <div id="track-result" style="margin-top:14px;"></div>
-    </div>
-  </div>
-
-  <!-- Shopping Cart Modal -->
-  <div id="cart-modal" class="modal-overlay">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>&#128722; Your Shopping Cart</h3>
-        <button class="close-btn" onclick="closeCart()">&#10006;</button>
+    <!-- ================= VIEW 1: HOME PAGE ================= -->
+    <section id="view-home" class="app-view active-view">
+      
+      <!-- Icon Categories Strip -->
+      <div class="icon-cat-strip">
+        <div class="icon-cat active" onclick="selectCategory('all', this)">
+          <div class="cat-circle">&#10024;</div>
+          <span>For You</span>
+        </div>
+        <div class="icon-cat" onclick="selectCategory('mobiles', this)">
+          <div class="cat-circle">&#128241;</div>
+          <span>Mobiles</span>
+        </div>
+        <div class="icon-cat" onclick="selectCategory('fashion', this)">
+          <div class="cat-circle">&#128085;</div>
+          <span>Fashion</span>
+        </div>
+        <div class="icon-cat" onclick="selectCategory('electronics', this)">
+          <div class="cat-circle">&#127911;</div>
+          <span>Electronics</span>
+        </div>
+        <div class="icon-cat" onclick="selectCategory('home', this)">
+          <div class="cat-circle">&#127968;</div>
+          <span>Home</span>
+        </div>
+        <div class="icon-cat" onclick="selectCategory('daily', this)">
+          <div class="cat-circle">&#128722;</div>
+          <span>Daily Needs</span>
+        </div>
       </div>
 
-      <div id="cart-body">
+      <!-- Sliding Promo Banners -->
+      <div class="banner-slider" id="banner-slider">
+        <div class="slide-card slide-orange" onclick="switchView('deals')">
+          <div class="slide-text">
+            <span class="sale-pill">MEGA SALE 2026</span>
+            <h2>Bumper Deals Live!</h2>
+            <p>Use code <b>SASTA50</b> for extra &#8377;50 OFF</p>
+            <span class="slide-cta">Shop Now &#10132;</span>
+          </div>
+          <div class="slide-art">&#127873;</div>
+        </div>
+
+        <div class="slide-card slide-blue" onclick="selectCategory('electronics', document.querySelectorAll('.icon-cat')[3])">
+          <div class="slide-text">
+            <span class="sale-pill">TOP GADGETS</span>
+            <h2>Smart Watches &amp; Audio</h2>
+            <p>Starting at just <b>&#8377;499</b> + Free Delivery</p>
+            <span class="slide-cta">Explore &#10132;</span>
+          </div>
+          <div class="slide-art">&#8986;</div>
+        </div>
+
+        <div class="slide-card slide-green" onclick="selectCategory('fashion', document.querySelectorAll('.icon-cat')[2])">
+          <div class="slide-text">
+            <span class="sale-pill">TRENDING STYLE</span>
+            <h2>Footwear &amp; Bags</h2>
+            <p>Flat <b>50% OFF</b> on New Arrivals</p>
+            <span class="slide-cta">Grab Deal &#10132;</span>
+          </div>
+          <div class="slide-art">&#128095;</div>
+        </div>
+      </div>
+
+      <!-- Horizontal Quick Picks (Flipkart Style Strip) -->
+      <div class="quick-strip-box">
+        <div class="strip-header">
+          <h3>&#9889; Kya aapko inmein se kuch chahiye?</h3>
+          <span onclick="switchView('deals')">See All &#8250;</span>
+        </div>
+        <div class="horizontal-cards">
+          <div class="mini-deal-card" onclick="openQuickProduct('Wireless Headphones', 799, 1499, 'Deep Bass | 20Hr Battery Backup')">
+            <div class="mini-img">&#127911;</div>
+            <p>Headphones</p>
+            <b>&#8377;799</b>
+          </div>
+          <div class="mini-deal-card" onclick="openQuickProduct('Smart Watch Pro', 1299, 2499, 'Full Touch Display & Call Alert')">
+            <div class="mini-img">&#8986;</div>
+            <p>Smart Watch</p>
+            <b>&#8377;1,299</b>
+          </div>
+          <div class="mini-deal-card" onclick="openQuickProduct('Running Shoes', 649, 1299, 'Lightweight Breathable Sports Shoes')">
+            <div class="mini-img">&#128095;</div>
+            <p>Sports Shoes</p>
+            <b>&#8377;649</b>
+          </div>
+          <div class="mini-deal-card" onclick="openQuickProduct('Travel Backpack', 499, 999, 'Waterproof 30L Laptop Backpack')">
+            <div class="mini-img">&#127890;</div>
+            <p>30L Backpack</p>
+            <b>&#8377;499</b>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Products Grid -->
+      <div class="section-head">
+        <h3 id="products-heading">Recommended For You</h3>
+        <span id="product-count-label">Best Prices</span>
+      </div>
+
+      <div class="products-grid" id="products-container">
+        <div class="product-card" data-category="electronics" data-desc="High quality wireless headphones with deep bass, noise isolation and 20 hours battery backup.">
+          <span class="discount-tag">47% OFF</span>
+          <div class="img-box" onclick="openProductDetail(this)">
+            <img alt="Wireless Headphones" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23eef2ff'/><path d='M25 55v-8a25 25 0 0 1 50 0v8' fill='none' stroke='%232563eb' stroke-width='7' stroke-linecap='round'/><rect x='18' y='48' width='12' height='24' rx='6' fill='%231e3a8a'/><rect x='70' y='48' width='12' height='24' rx='6' fill='%231e3a8a'/></svg>">
+          </div>
+          <div class="card-body">
+            <h4 onclick="openProductDetail(this)">Wireless Headphones</h4>
+            <p class="card-sub">Deep Bass | 20Hr Battery</p>
+            <div class="price-line">
+              <span class="price-now">&#8377;799</span>
+              <span class="price-old">&#8377;1,499</span>
+            </div>
+            <div class="free-del-tag">&#10003; Free Delivery</div>
+            <button class="add-btn" onclick="addToCart('Wireless Headphones', 799)">Add to Cart</button>
+          </div>
+        </div>
+
+        <div class="product-card" data-category="electronics" data-desc="Full touch display smart watch with heart rate monitor, step counter and Bluetooth calling.">
+          <span class="discount-tag">48% OFF</span>
+          <div class="img-box" onclick="openProductDetail(this)">
+            <img alt="Smart Watch" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23fef9c3'/><rect x='38' y='12' width='24' height='76' rx='6' fill='%23475569'/><rect x='26' y='26' width='48' height='48' rx='12' fill='%230f172a' stroke='%23eab308' stroke-width='3'/><text x='50' y='54' font-size='12' fill='%2338bdf8' text-anchor='middle' font-family='sans-serif'>10:30</text></svg>">
+          </div>
+          <div class="card-body">
+            <h4 onclick="openProductDetail(this)">Smart Watch</h4>
+            <p class="card-sub">Heart Rate &amp; Call Alert</p>
+            <div class="price-line">
+              <span class="price-now">&#8377;1,299</span>
+              <span class="price-old">&#8377;2,499</span>
+            </div>
+            <div class="free-del-tag">&#10003; Free Delivery</div>
+            <button class="add-btn" onclick="addToCart('Smart Watch', 1299)">Add to Cart</button>
+          </div>
+        </div>
+
+        <div class="product-card" data-category="fashion" data-desc="Ultra lightweight breathable mesh running shoes with cushioned sole for all-day comfort.">
+          <span class="discount-tag">50% OFF</span>
+          <div class="img-box" onclick="openProductDetail(this)">
+            <img alt="Running Shoes" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23ecfdf5'/><path d='M18 65h64v8H18z' fill='%23cbd5e1'/><path d='M20 65c2-15 16-22 28-14l14 8h18v6H20z' fill='%232563eb'/></svg>">
+          </div>
+          <div class="card-body">
+            <h4 onclick="openProductDetail(this)">Running Shoes</h4>
+            <p class="card-sub">Lightweight &amp; Comfortable</p>
+            <div class="price-line">
+              <span class="price-now">&#8377;649</span>
+              <span class="price-old">&#8377;1,299</span>
+            </div>
+            <div class="free-del-tag">&#10003; Free Delivery</div>
+            <button class="add-btn" onclick="addToCart('Running Shoes', 649)">Add to Cart</button>
+          </div>
+        </div>
+
+        <div class="product-card" data-category="fashion" data-desc="30 Liter water-resistant travel and college backpack with padded laptop compartment.">
+          <span class="discount-tag">50% OFF</span>
+          <div class="img-box" onclick="openProductDetail(this)">
+            <img alt="Travel Backpack" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%23fff1f2'/><rect x='28' y='26' width='44' height='54' rx='12' fill='%23e11d48'/><rect x='36' y='48' width='28' height='22' rx='6' fill='%23be123c'/><path d='M40 26v-5a10 10 0 0 1 20 0v5' fill='none' stroke='%23881337' stroke-width='4'/></svg>">
+          </div>
+          <div class="card-body">
+            <h4 onclick="openProductDetail(this)">Travel Backpack</h4>
+            <p class="card-sub">Waterproof 30L Bag</p>
+            <div class="price-line">
+              <span class="price-now">&#8377;499</span>
+              <span class="price-old">&#8377;999</span>
+            </div>
+            <div class="free-del-tag">&#10003; Free Delivery</div>
+            <button class="add-btn" onclick="addToCart('Travel Backpack', 499)">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: TOP DEALS PAGE ================= -->
+    <section id="view-deals" class="app-view">
+      <div class="view-banner-header">
+        <h2>&#128293; Aaj Ki Super Deals</h2>
+        <p>Har order par best discount aur &#8377;499+ par Free Delivery</p>
+      </div>
+      <div class="deal-highlight-card">
+        <h3>&#127915; Exclusive Coupon Code</h3>
+        <p>Cart mein code <b>SASTA50</b> lagayein aur turant <b>&#8377;50 OFF</b> payein!</p>
+        <button class="primary-app-btn" onclick="copyCoupon()">Copy Code: SASTA50</button>
+      </div>
+      <div id="deals-list-container" class="products-grid"></div>
+    </section>
+
+    <!-- ================= VIEW 3: ORDERS & TRACKING PAGE ================= -->
+    <section id="view-orders" class="app-view">
+      <div class="view-banner-header" style="background: linear-gradient(135deg, #1e3a8a, #2563eb);">
+        <h2>&#128230; My Orders &amp; Tracking</h2>
+        <p>Apne order ka live status yahan check karein</p>
+      </div>
+      <div class="app-card">
+        <label class="field-label">Order ID (jaise #SB4087) ya Mobile Number dalein:</label>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <input type="text" id="track-input" class="app-input" placeholder="Order ID ya Phone...">
+          <button class="primary-app-btn" style="width:auto; padding:0 18px;" onclick="trackOrder()">Track</button>
+        </div>
+        <div id="track-result" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 4: CART & CHECKOUT PAGE ================= -->
+    <section id="view-cart" class="app-view">
+      <div class="view-banner-header" style="background: linear-gradient(135deg, #047857, #10b981);">
+        <h2>&#128722; My Shopping Cart</h2>
+        <p>&#8377;499 ya usse zyada ke order par Delivery bilkul FREE</p>
+      </div>
+
+      <div id="cart-body" class="app-card">
         <div id="cart-items"></div>
 
-        <!-- Coupon Box -->
-        <div id="coupon-box" style="display:flex; gap:6px; margin:12px 0;">
-          <input type="text" id="coupon-input" placeholder="Coupon Code (SASTA50)" style="flex:1; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
-          <button onclick="applyCoupon()" style="background:#2563eb; color:white; border:none; padding:8px 14px; border-radius:6px; font-weight:bold;">Apply</button>
+        <div id="coupon-section" style="display:none; margin-top:12px;">
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="coupon-input" class="app-input" placeholder="Coupon Code (SASTA50)">
+            <button class="secondary-app-btn" onclick="applyCoupon()">Apply</button>
+          </div>
+          <div id="bill-breakdown" class="bill-box"></div>
+          <div id="modal-total" class="grand-total-bar">Total: &#8377;0</div>
         </div>
 
-        <div id="bill-breakdown" style="background:#f8fafc; padding:10px; border-radius:8px; font-size:14px; margin-bottom:10px;"></div>
-        <div id="modal-total" class="total-box">Total: &#8377;0</div>
-
-        <div id="checkout-section" class="checkout-form" style="display:none;">
-          <h4 style="margin: 8px 0; color:#2874f0;">Delivery Details</h4>
-          <input type="text" id="cust-name" placeholder="Apna Pura Naam likhein">
-          <input type="tel" id="cust-phone" placeholder="Mobile Number likhein">
-          <input type="text" id="cust-address" placeholder="Gaon / Shahar aur Pura Pata">
-          <button class="whatsapp-btn" onclick="placeOrder()">&#128172; Confirm &amp; Place Order</button>
+        <div id="checkout-section" style="display:none; margin-top:14px; border-top:1px solid #e5e7eb; padding-top:12px;">
+          <h3 style="margin-bottom:8px; font-size:16px; color:#1e3a8a;">&#128666; Delivery Address</h3>
+          <input type="text" id="cust-name" class="app-input" placeholder="Apna Pura Naam likhein">
+          <input type="tel" id="cust-phone" class="app-input" placeholder="10-Digit Mobile Number">
+          <input type="text" id="cust-address" class="app-input" placeholder="Gaon / Mohalla, Post, Pincode">
+          <button class="whatsapp-order-btn" onclick="placeOrder()">&#128172; Confirm &amp; Place Order (COD)</button>
         </div>
       </div>
 
-      <div id="order-success" class="success-box" style="display:none;"></div>
+      <div id="order-success" class="app-card" style="display:none; text-align:center;"></div>
+    </section>
+
+    <!-- ================= VIEW 5: MAIN MENU & ACCOUNT PAGE ================= -->
+    <section id="view-menu" class="app-view">
+      <div class="profile-hero">
+        <div class="avatar-circle">&#128100;</div>
+        <div>
+          <h3>Namaste, Customer!</h3>
+          <p id="menu-saved-loc">Location: Not Set</p>
+        </div>
+      </div>
+
+      <div class="menu-group">
+        <div class="menu-group-title">Quick Navigation</div>
+        <div class="menu-row" onclick="switchView('home')">
+          <span>&#127968; Home Page</span>
+          <span>&#8250;</span>
+        </div>
+        <div class="menu-row" onclick="switchView('deals')">
+          <span>&#128293; Today's Top Deals</span>
+          <span>&#8250;</span>
+        </div>
+        <div class="menu-row" onclick="switchView('orders')">
+          <span>&#128230; Track My Orders</span>
+          <span>&#8250;</span>
+        </div>
+        <div class="menu-row" onclick="changeLocation()">
+          <span>&#128205; Change Delivery Pincode / Address</span>
+          <span>&#8250;</span>
+        </div>
+      </div>
+
+      <div class="menu-group">
+        <div class="menu-group-title">All Categories</div>
+        <div class="menu-row" onclick="jumpToCategory('mobiles')">
+          <span>&#128241; Mobiles &amp; Accessories</span>
+          <span>&#8250;</span>
+        </div>
+        <div class="menu-row" onclick="jumpToCategory('electronics')">
+          <span>&#127911; Electronics &amp; Smart Watches</span>
+          <span>&#8250;</span>
+        </div>
+        <div class="menu-row" onclick="jumpToCategory('fashion')">
+          <span>&#128085; Fashion, Shoes &amp; Bags</span>
+          <span>&#8250;</span>
+        </div>
+        <div class="menu-row" onclick="jumpToCategory('home')">
+          <span>&#127968; Home &amp; Kitchen</span>
+          <span>&#8250;</span>
+        </div>
+      </div>
+
+      <div class="menu-group">
+        <div class="menu-group-title">Support &amp; Store Management</div>
+        <div class="menu-row" onclick="contactSupport()">
+          <span>&#128172; WhatsApp Customer Support</span>
+          <span>&#8250;</span>
+        </div>
+        <a href="admin.html" class="menu-row" style="text-decoration:none; color:inherit;">
+          <span>&#128274; Seller / Admin Login</span>
+          <span>&#8250;</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 3. PRODUCT DETAIL POPUP MODAL -->
+  <div id="product-modal" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h3 id="pm-title">Product Details</h3>
+        <button class="close-circle" onclick="closeProductDetail()">&#10006;</button>
+      </div>
+      <img id="pm-img" src="" alt="" class="pm-large-img">
+      <p id="pm-desc" class="pm-description"></p>
+      <div class="pm-price-row">
+        <span id="pm-price" class="price-now" style="font-size:24px;"></span>
+        <span id="pm-mrp" class="price-old" style="font-size:15px;"></span>
+      </div>
+      <div class="pm-actions">
+        <button id="pm-add-btn" class="add-btn" style="padding:13px; font-size:15px;">&#128722; Add to Cart</button>
+      </div>
     </div>
   </div>
 
+  <!-- TOAST MESSAGE -->
   <div id="toast"></div>
 
-  <div style="text-align: center; padding: 20px; margin-top: 20px; border-top: 1px solid #e5e7eb;">
-    <a href="admin.html" style="color: #6b7280; text-decoration: none; font-size: 13px; border: 1px solid #d1d5db; padding: 6px 14px; border-radius: 6px;">
-      &#128274; Admin Login
-    </a>
-  </div>
+  <!-- 4. PERMANENT BOTTOM NAVIGATION BAR (Always Visible Anywhere!) -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="switchView('home')">
+      <span class="nav-icon">&#127968;</span>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" id="nav-deals" onclick="switchView('deals')">
+      <span class="nav-icon">&#128293;</span>
+      <span class="nav-label">Top Deals</span>
+    </button>
+    <button class="nav-item" id="nav-orders" onclick="switchView('orders')">
+      <span class="nav-icon">&#128230;</span>
+      <span class="nav-label">Orders</span>
+    </button>
+    <button class="nav-item" id="nav-cart" onclick="switchView('cart')">
+      <span class="nav-icon">&#128722;<span id="cart-count" class="nav-badge">0</span></span>
+      <span class="nav-label">Cart</span>
+    </button>
+    <button class="nav-item" id="nav-menu" onclick="switchView('menu')">
+      <span class="nav-icon">&#9776;</span>
+      <span class="nav-label">Menu</span>
+    </button>
+  </nav>
 
   <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
