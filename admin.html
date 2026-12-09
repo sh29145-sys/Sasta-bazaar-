@@ -3,102 +3,74 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sasta Bazaar - Admin Pro Dashboard</title>
+  <title>Sasta Bazaar - Admin Pro</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: #0f172a; padding-bottom: 50px; }
-    header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: white; padding: 15px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; padding-bottom: 40px; }
+    header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
     header h1 { margin: 0; font-size: 18px; }
-    .home-link { background: rgba(255,255,255,0.2); color: white; text-decoration: none; padding: 6px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 700; }
-    .container { max-width: 640px; margin: 14px auto; padding: 0 12px; }
-    .card { background: white; padding: 16px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 14px; border: 1px solid #e2e8f0; }
-    h2 { margin: 0 0 12px; font-size: 16.5px; color: #1e3a8a; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
-    input, select, textarea { width: 100%; padding: 10px 12px; margin: 5px 0 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; }
-    input:focus, select:focus, textarea:focus { border-color: #2563eb; }
-    button { width: 100%; padding: 11px; background: #16a34a; color: white; border: none; border-radius: 8px; font-size: 14.5px; font-weight: 700; cursor: pointer; }
-    
-    /* Analytics Grid */
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .stat-box { background: white; padding: 12px 8px; border-radius: 10px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-bottom: 3px solid #2563eb; }
-    .stat-box h3 { margin: 0; font-size: 18px; color: #0f172a; }
+    .home-link { background: rgba(255,255,255,0.2); color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .container { max-width: 620px; margin: 14px auto; padding: 0 12px; }
+    .card { background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 14px; border: 1px solid #e2e8f0; }
+    h2 { margin: 0 0 12px; font-size: 16px; color: #1e3a8a; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; margin: 4px 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; }
+    button { width: 100%; padding: 11px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: #fff; padding: 12px 6px; border-radius: 10px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-bottom: 3px solid #2563eb; }
+    .stat-box h3 { margin: 0; font-size: 17px; }
     .stat-box p { margin: 4px 0 0; font-size: 11px; color: #64748b; font-weight: 700; }
-
-    /* Tabs */
-    .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; }
-    .tab-btn { flex: 1; background: #e2e8f0; color: #334155; padding: 10px 8px; border-radius: 8px; font-size: 13px; white-space: nowrap; }
-    .tab-btn.active { background: #1e3a8a; color: white; }
-
-    /* Buttons & Badges */
-    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; border-radius: 6px; margin-top: 6px; margin-right: 4px; display: inline-block; text-decoration: none; color: white; border: none; cursor: pointer; font-weight: 600; }
-    .btn-red { background: #dc2626; }
-    .btn-blue { background: #2563eb; }
-    .btn-orange { background: #d97706; }
-    .btn-green { background: #16a34a; }
-    .btn-dark { background: #334155; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tab-btn { flex: 1; background: #e2e8f0; color: #334155; padding: 10px 6px; border-radius: 8px; font-size: 12.5px; }
+    .tab-btn.active { background: #1e3a8a; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; border-radius: 6px; margin: 6px 4px 0 0; display: inline-block; text-decoration: none; color: #fff; font-weight: 600; }
+    .btn-red { background: #dc2626; } .btn-blue { background: #2563eb; } .btn-orange { background: #d97706; } .btn-green { background: #16a34a; } .btn-dark { background: #334155; }
     .item-box { border: 1px solid #e2e8f0; padding: 12px; border-radius: 10px; margin-bottom: 10px; background: #f8fafc; }
-    .badge { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 700; display: inline-block; }
-    .risk-badge { background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .badge { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+    .risk-badge { background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
     #loginBox { margin-top: 50px; text-align: center; }
     #adminPanel { display: none; }
   </style>
 </head>
 <body>
-
   <header>
     <h1>&#128722; Sasta Bazaar Pro</h1>
     <a href="index.html" class="home-link">&#127968; Storefront</a>
   </header>
 
-  <!-- LOGIN BOX -->
   <div class="container" id="loginBox">
     <div class="card">
-      <h2>&#128274; Owner / Admin Login</h2>
-      <p style="font-size:13.5px; color:#64748b;">Apna Secret PIN dalein (Default: 1234)</p>
+      <h2>&#128274; Admin Login</h2>
+      <p style="font-size:13px;color:#64748b;">Secret PIN dalein (Default: 1234)</p>
       <input type="password" id="adminPin" placeholder="PIN likhein...">
       <button onclick="checkLogin()">Dashboard Kholein</button>
     </div>
   </div>
 
-  <!-- MAIN ADMIN DASHBOARD -->
   <div class="container" id="adminPanel">
-
-    <!-- Live Analytics Summary -->
     <div class="stats-grid">
-      <div class="stat-box">
-        <h3 id="stat-orders">0</h3>
-        <p>Total Orders</p>
-      </div>
-      <div class="stat-box" style="border-bottom-color:#16a34a;">
-        <h3 id="stat-revenue">&#8377;0</h3>
-        <p>Total Sales</p>
-      </div>
-      <div class="stat-box" style="border-bottom-color:#ea580c;">
-        <h3 id="stat-delivered">0</h3>
-        <p>Delivered</p>
-      </div>
+      <div class="stat-box"><h3 id="stat-orders">0</h3><p>Total Orders</p></div>
+      <div class="stat-box" style="border-color:#16a34a;"><h3 id="stat-revenue">&#8377;0</h3><p>Total Sales</p></div>
+      <div class="stat-box" style="border-color:#ea580c;"><h3 id="stat-delivered">0</h3><p>Delivered</p></div>
     </div>
 
-    <!-- Navigation Tabs -->
     <div class="tabs">
       <button class="tab-btn active" id="tabOrders" onclick="showTab('orders')">&#128230; Orders</button>
       <button class="tab-btn" id="tabProducts" onclick="showTab('products')">&#10133; Products</button>
-      <button class="tab-btn" id="tabOffers" onclick="showTab('offers')">&#127915; Offers &amp; Banner</button>
+      <button class="tab-btn" id="tabOffers" onclick="showTab('offers')">&#127915; Offers</button>
     </div>
 
-    <!-- ================= TAB 1: ORDERS MANAGEMENT ================= -->
     <div id="ordersSection" class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:12px;">
-        <h2 style="border:none; margin:0; padding:0;">Live Customer Orders</h2>
-        <button class="btn-sm btn-dark" style="margin:0;" onclick="exportOrdersCSV()">&#128229; Download Excel</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px;">
+        <h2 style="border:none;margin:0;padding:0;">Customer Orders</h2>
+        <button class="btn-sm btn-dark" style="margin:0;" onclick="exportCSV()">&#128229; Excel</button>
       </div>
-      <div id="ordersList">Orders load ho rahe hain...</div>
+      <div id="ordersList">Loading...</div>
     </div>
 
-    <!-- ================= TAB 2: ADD & MANAGE PRODUCTS ================= -->
     <div id="productsSection" style="display:none;">
       <div class="card">
         <h2>&#10133; Naya Product Jodein</h2>
-        <input type="text" id="pName" placeholder="Saaman ka Naam (jaise: Ultra Smart Watch)">
+        <input type="text" id="pName" placeholder="Saaman ka Naam">
         <select id="pCategory">
           <option value="mobiles">Mobiles &amp; Accessories</option>
           <option value="electronics">Electronics &amp; Gadgets</option>
@@ -106,302 +78,172 @@
           <option value="home">Home &amp; Kitchen</option>
           <option value="daily">Daily Needs</option>
         </select>
-        <textarea id="pDesc" rows="2" placeholder="Product Details (Warranty, Size, Features...)"></textarea>
-        <div style="display:flex; gap:8px;">
-          <input type="number" id="pOldPrice" placeholder="Purani MRP (1999)">
-          <input type="number" id="pPrice" placeholder="Bechne ki Kimat (999)">
+        <textarea id="pDesc" rows="2" placeholder="Details (Warranty, Size, Features...)"></textarea>
+        <div style="display:flex;gap:8px;">
+          <input type="number" id="pOldPrice" placeholder="MRP (1999)">
+          <input type="number" id="pPrice" placeholder="Sale Price (999)">
         </div>
-
-        <label style="font-size:13px; font-weight:700; color:#334155;">&#128247; Gallery se Photo Chunein:</label>
-        <input type="file" id="pFile" accept="image/*" onchange="handleImageUpload(event)">
-        <img id="previewImg" style="display:none; width:90px; height:90px; object-fit:contain; border-radius:8px; margin-bottom:8px; background:#f8fafc; border:1px solid #cbd5e1;">
-
-        <input type="text" id="pImage" placeholder="Ya Photo ka Direct Link (URL) paste karein">
+        <label style="font-size:12.5px;font-weight:700;">&#128247; Gallery se Photo Chunein:</label>
+        <input type="file" id="pFile" accept="image/*" onchange="handleImg(event)">
+        <img id="previewImg" style="display:none;width:80px;height:80px;object-fit:contain;border-radius:8px;margin-bottom:8px;">
+        <input type="text" id="pImage" placeholder="Ya Photo ka Link (URL) paste karein">
         <button onclick="addProduct()">Live Store Par Jodein</button>
       </div>
-
-      <div class="card">
-        <h2>Aapke Live Products</h2>
-        <div id="productsList">Load ho raha hai...</div>
-      </div>
+      <div class="card"><h2>Live Products</h2><div id="productsList">Loading...</div></div>
     </div>
 
-    <!-- ================= TAB 3: COUPONS & HOME BANNER ================= -->
     <div id="offersSection" style="display:none;">
       <div class="card">
-        <h2>&#127915; Naya Coupon Code Banayein</h2>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="cCode" placeholder="Code (jaise: HOLI100)" style="text-transform:uppercase;">
-          <input type="number" id="cDiscount" placeholder="Chhoot &#8377; (jaise: 100)">
+        <h2>&#127915; Naya Coupon Banayein</h2>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="cCode" placeholder="Code (HOLI100)" style="text-transform:uppercase;">
+          <input type="number" id="cDiscount" placeholder="Chhoot &#8377; (100)">
         </div>
         <button class="btn-blue" onclick="createCoupon()">Coupon Chalu Karein</button>
-        <div id="couponsList" style="margin-top:12px;"></div>
+        <div id="couponsList" style="margin-top:10px;"></div>
       </div>
-
       <div class="card">
-        <h2>&#128444;&#65039; Home Page Banner Badlein</h2>
-        <input type="text" id="bTitle" placeholder="Banner Heading (jaise: Diwali Mega Sale!)">
-        <input type="text" id="bSubtitle" placeholder="Offer Line (jaise: Har order par 50% OFF + Free Gift)">
-        <button class="btn-orange" onclick="updateHomeBanner()">Live Banner Update Karein</button>
+        <h2>&#128444;&#65039; Home Banner Badlein</h2>
+        <input type="text" id="bTitle" placeholder="Heading (Diwali Mega Sale!)">
+        <input type="text" id="bSubtitle" placeholder="Offer Line (50% OFF + Free Gift)">
+        <button class="btn-orange" onclick="updateBanner()">Banner Update Karein</button>
       </div>
     </div>
-
   </div>
 
-  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
   <script>
-    const firebaseConfig = {
+    firebase.initializeApp({
       apiKey: "AIzaSyC_zJiPJDeuWhPlJWJ6EZi9Xmew-VqchQ0",
       authDomain: "sasta-bazaar-b586a.firebaseapp.com",
       projectId: "sasta-bazaar-b586a",
       storageBucket: "sasta-bazaar-b586a.firebasestorage.app",
       messagingSenderId: "1067301622766",
-      appId: "1:1067301622766:web:fe99f3199c233bf18a74ff",
-      measurementId: "G-CWL6RMZ37E"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
-    const SECRET_PIN = "1234";
-    let uploadedBase64 = "";
-    let allOrdersCache = [];
+      appId: "1:1067301622766:web:fe99f3199c233bf18a74ff"
+    });
+    const db = firebase.firestore(), $ = id => document.getElementById(id);
+    let uploadedBase64 = "", ordersCache = [];
 
     function checkLogin() {
-      if (document.getElementById("adminPin").value === SECRET_PIN) {
-        document.getElementById("loginBox").style.display = "none";
-        document.getElementById("adminPanel").style.display = "block";
-        loadOrders();
-        loadProducts();
-        loadCoupons();
-      } else {
-        alert("Galat PIN! Kripya sahi PIN dalein.");
-      }
+      if ($("adminPin").value === "1234") {
+        $("loginBox").style.display = "none"; $("adminPanel").style.display = "block";
+        loadOrders(); loadProducts(); loadCoupons();
+      } else alert("Galat PIN!");
     }
 
-    function showTab(tab) {
-      document.getElementById("ordersSection").style.display = tab === 'orders' ? 'block' : 'none';
-      document.getElementById("productsSection").style.display = tab === 'products' ? 'block' : 'none';
-      document.getElementById("offersSection").style.display = tab === 'offers' ? 'block' : 'none';
-
-      document.getElementById("tabOrders").classList.toggle("active", tab === 'orders');
-      document.getElementById("tabProducts").classList.toggle("active", tab === 'products');
-      document.getElementById("tabOffers").classList.toggle("active", tab === 'offers');
+    function showTab(t) {
+      ["orders", "products", "offers"].forEach(k => {
+        $(k + "Section").style.display = k === t ? "block" : "none";
+        $("tab" + k[0].toUpperCase() + k.slice(1)).classList.toggle("active", k === t);
+      });
     }
 
-    // Photo Compression for Gallery Upload
-    function handleImageUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
+    function handleImg(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
         const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement("canvas");
-          const maxSize = 400;
+        img.onload = () => {
+          const c = document.createElement("canvas"), m = 400;
           let w = img.width, h = img.height;
-          if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
-          else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          uploadedBase64 = canvas.toDataURL("image/jpeg", 0.75);
-          const prev = document.getElementById("previewImg");
-          prev.src = uploadedBase64;
-          prev.style.display = "block";
+          if (w > h && w > m) { h *= m / w; w = m; } else if (h > m) { w *= m / h; h = m; }
+          c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
+          uploadedBase64 = c.toDataURL("image/jpeg", 0.75);
+          $("previewImg").src = uploadedBase64; $("previewImg").style.display = "block";
         };
-        img.src = e.target.result;
+        img.src = ev.target.result;
       };
-      reader.readAsDataURL(file);
+      r.readAsDataURL(f);
     }
 
     function addProduct() {
-      const name = document.getElementById("pName").value.trim();
-      const category = document.getElementById("pCategory").value;
-      const description = document.getElementById("pDesc").value.trim();
-      const oldPrice = Number(document.getElementById("pOldPrice").value);
-      const price = Number(document.getElementById("pPrice").value);
-      let image = uploadedBase64 || document.getElementById("pImage").value.trim();
-
-      if (!name || !price) {
-        alert("Saaman ka naam aur bechne wali kimat zaroor bharein!");
-        return;
-      }
-      if (!image) {
-        image = "https://via.placeholder.com/300x200?text=" + encodeURIComponent(name);
-      }
-
-      db.collection("products").add({
-        name,
-        category,
-        description: description || category,
-        oldPrice: oldPrice || (price + 400),
-        price,
-        image,
-        inStock: true,
-        createdAt: Date.now()
-      }).then(() => {
-        alert("✅ Naya Product live store par jud gaya!");
-        document.getElementById("pName").value = "";
-        document.getElementById("pDesc").value = "";
-        document.getElementById("pOldPrice").value = "";
-        document.getElementById("pPrice").value = "";
-        document.getElementById("pImage").value = "";
-        document.getElementById("pFile").value = "";
-        document.getElementById("previewImg").style.display = "none";
-        uploadedBase64 = "";
-      }).catch(err => alert("Error: " + err.message));
+      const name = $("pName").value.trim(), category = $("pCategory").value, description = $("pDesc").value.trim();
+      const oldPrice = +$("pOldPrice").value, price = +$("pPrice").value;
+      const image = uploadedBase64 || $("pImage").value.trim() || ("https://via.placeholder.com/300x200?text=" + encodeURIComponent(name));
+      if (!name || !price) return alert("Naam aur Kimat bharein!");
+      db.collection("products").add({ name, category, description: description || category, oldPrice: oldPrice || price + 400, price, image, inStock: true, createdAt: Date.now() }).then(() => {
+        alert("✅ Product live ho gaya!");
+        ["pName", "pDesc", "pOldPrice", "pPrice", "pImage", "pFile"].forEach(i => $(i).value = "");
+        $("previewImg").style.display = "none"; uploadedBase64 = "";
+      });
     }
 
     function loadOrders() {
-      db.collection("orders").onSnapshot(snapshot => {
-        const list = document.getElementById("ordersList");
-        allOrdersCache = [];
-        let totalRev = 0;
-        let deliveredCount = 0;
-        const phoneCancelMap = {};
-
-        snapshot.forEach(doc => {
-          const data = doc.data();
-          allOrdersCache.push({ id: doc.id, ...data });
-          if (data.status !== "Cancelled by Customer") {
-            totalRev += Number(data.totalAmount || 0);
-          } else {
-            phoneCancelMap[data.phone] = (phoneCancelMap[data.phone] || 0) + 1;
-          }
-          if (data.status === "Delivered") deliveredCount++;
+      db.collection("orders").onSnapshot(snap => {
+        ordersCache = []; let rev = 0, deliv = 0, cancels = {};
+        snap.forEach(d => {
+          const o = { id: d.id, ...d.data() }; ordersCache.push(o);
+          if (o.status !== "Cancelled by Customer") rev += +o.totalAmount || 0;
+          else cancels[o.phone] = (cancels[o.phone] || 0) + 1;
+          if (o.status === "Delivered") deliv++;
         });
-
-        document.getElementById("stat-orders").innerText = allOrdersCache.length;
-        document.getElementById("stat-revenue").innerText = "₹" + totalRev;
-        document.getElementById("stat-delivered").innerText = deliveredCount;
-
-        if (allOrdersCache.length === 0) {
-          list.innerHTML = "<p>Abhi tak koi order nahi aaya hai.</p>";
-          return;
-        }
-
-        list.innerHTML = "";
-        allOrdersCache.reverse().forEach(o => {
-          const itemsText = Array.isArray(o.items) ? o.items.map(i => `${i.name} (x${i.qty})`).join(", ") : "";
-          const cleanPhone = String(o.phone || "").replace(/[^0-9]/g, "");
-          const waPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
-          const waMsg = encodeURIComponent(`Namaste ${o.customerName}! Sasta Bazaar se aapka Order (${o.orderId}) ab *${o.status || 'Confirmed'}* ho gaya hai. ${o.courierInfo ? 'Tracking: ' + o.courierInfo : ''} Total Bill: Rs.${o.totalAmount}`);
-          const isHighRisk = (phoneCancelMap[o.phone] || 0) >= 2;
-
-          list.innerHTML += `
-            <div class="item-box">
-              <span class="badge">${o.orderId || "Order"}</span>
-              <span class="badge" style="background:#dbeafe; color:#1e40af;">${o.status || "New Order"}</span>
-              ${isHighRisk ? '<span class="risk-badge">&#9888;&#65039; Repeat Cancel Risk</span>' : ''}
-              <strong style="float:right; color:#16a34a; font-size:15px;">&#8377;${o.totalAmount}</strong>
-              <p style="margin:8px 0 4px; font-size:13.5px;"><strong>Grahak:</strong> ${o.customerName} (${o.phone})</p>
-              <p style="margin:4px 0; font-size:13px;"><strong>Pata:</strong> ${o.address}</p>
-              <p style="margin:4px 0; font-size:13px;"><strong>Saaman:</strong> ${itemsText}</p>
-              <p style="margin:4px 0; font-size:12px; color:#475569;"><strong>Payment:</strong> ${o.paymentMode || "COD"} ${o.gst ? '| GST: ' + o.gst : ''} ${o.giftNote ? '| 🎁 ' + o.giftNote : ''}</p>
-              ${o.courierInfo ? `<p style="margin:4px 0; font-size:12px; color:#2563eb;"><strong>Courier:</strong> ${o.courierInfo}</p>` : ''}
-
-              <div style="margin-top:8px;">
-                <button class="btn-sm btn-orange" onclick="updateStatus('${o.id}', 'Packed')">Packed</button>
-                <button class="btn-sm btn-blue" onclick="shipWithCourier('${o.id}')">Ship + Track</button>
-                <button class="btn-sm btn-green" onclick="updateStatus('${o.id}', 'Delivered')">Delivered</button>
-                <a class="btn-sm btn-green" href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank">WhatsApp</a>
-                <button class="btn-sm btn-dark" onclick="printShippingLabel('${o.orderId}', '${o.customerName}', '${o.phone}', '${o.address}', ${o.totalAmount})">&#128424; Label</button>
-                <button class="btn-sm btn-red" onclick="deleteDoc('orders', '${o.id}')">Hatayein</button>
-              </div>
-            </div>
-          `;
-        });
+        $("stat-orders").innerText = ordersCache.length;
+        $("stat-revenue").innerText = "₹" + rev;
+        $("stat-delivered").innerText = deliv;
+        if (!ordersCache.length) return $("ordersList").innerHTML = "<p>Abhi koi order nahi hai.</p>";
+        $("ordersList").innerHTML = ordersCache.reverse().map(o => {
+          const items = Array.isArray(o.items) ? o.items.map(i => `${i.name} (x${i.qty})`).join(", ") : "";
+          const ph = String(o.phone || "").replace(/\D/g, ""), waPh = ph.length === 10 ? "91" + ph : ph;
+          const msg = encodeURIComponent(`Namaste ${o.customerName}! Order (${o.orderId}) status: *${o.status || 'Confirmed'}*. Total: Rs.${o.totalAmount}`);
+          return `<div class="item-box">
+            <span class="badge">${o.orderId || "Order"}</span> <span class="badge" style="background:#dbeafe;color:#1e40af;">${o.status || "New"}</span>
+            ${(cancels[o.phone] || 0) >= 2 ? '<span class="risk-badge">&#9888;&#65039; Risk</span>' : ''}
+            <strong style="float:right;color:#16a34a;">&#8377;${o.totalAmount}</strong>
+            <p style="margin:6px 0 3px;font-size:13px;"><b>Grahak:</b> ${o.customerName} (${o.phone})</p>
+            <p style="margin:3px 0;font-size:12.5px;"><b>Pata:</b> ${o.address}</p>
+            <p style="margin:3px 0;font-size:12.5px;"><b>Items:</b> ${items}</p>
+            ${o.courierInfo ? `<p style="margin:3px 0;font-size:12px;color:#2563eb;"><b>Courier:</b> ${o.courierInfo}</p>` : ''}
+            <button class="btn-sm btn-orange" onclick="setStatus('${o.id}','Packed')">Packed</button>
+            <button class="btn-sm btn-blue" onclick="shipOrder('${o.id}')">Ship</button>
+            <button class="btn-sm btn-green" onclick="setStatus('${o.id}','Delivered')">Delivered</button>
+            <a class="btn-sm btn-green" href="https://wa.me/${waPh}?text=${msg}" target="_blank">WhatsApp</a>
+            <button class="btn-sm btn-dark" onclick="printLabel('${o.orderId}','${o.customerName}','${o.phone}','${o.address}',${o.totalAmount})">Label</button>
+            <button class="btn-sm btn-red" onclick="delDoc('orders','${o.id}')">Del</button>
+          </div>`;
+        }).join("");
       });
     }
 
-    function updateStatus(id, newStatus) {
-      db.collection("orders").doc(id).update({ status: newStatus });
+    function setStatus(id, status) { db.collection("orders").doc(id).update({ status }); }
+    function shipOrder(id) { const c = prompt("Courier & Tracking likhein:", "India Post"); if (c) db.collection("orders").doc(id).update({ status: "Shipped", courierInfo: c }); }
+    function printLabel(id, n, p, a, t) {
+      const w = window.open("", "_blank", "width=380,height=450");
+      w.document.write(`<div style="font-family:sans-serif;border:2px solid #000;padding:14px;"><h3>SASTA BAZAAR</h3><p><b>ID:</b> ${id}<br><b>To:</b> ${n} (${p})<br>${a}</p><h4>COLLECT: Rs.${t}</h4><script>window.print();<\/script></div>`);
     }
-
-    function shipWithCourier(id) {
-      const info = prompt("Courier ka naam aur Tracking Number/Link likhein (jaise: India Post - EK123456IN):", "India Post");
-      if (info !== null) {
-        db.collection("orders").doc(id).update({
-          status: "Shipped",
-          courierInfo: info.trim()
-        });
-      }
-    }
-
-    function printShippingLabel(orderId, name, phone, address, total) {
-      const win = window.open("", "_blank", "width=400,height=500");
-      win.document.write(`
-        <div style="font-family:sans-serif; border:2px solid #000; padding:16px; max-width:350px;">
-          <h2 style="margin:0 0 8px; border-bottom:1px solid #000; padding-bottom:6px;">SASTA BAZAAR - PARCEL</h2>
-          <p><b>Order ID:</b> ${orderId}</p>
-          <p><b>DELIVER TO:</b><br>${name}<br>Phone: ${phone}<br>${address}</p>
-          <h3 style="background:#eee; padding:8px; text-align:center;">COLLECT AMOUNT: Rs.${total}</h3>
-          <script>window.print();<\/script>
-        </div>
-      `);
-    }
-
-    function exportOrdersCSV() {
-      if (allOrdersCache.length === 0) {
-        alert("Download karne ke liye koi order nahi hai.");
-        return;
-      }
-      let csv = "OrderID,CustomerName,Phone,Address,TotalAmount,Status,PaymentMode,OrderTime\n";
-      allOrdersCache.forEach(o => {
-        csv += `"${o.orderId}","${o.customerName}","${o.phone}","${(o.address || '').replace(/"/g, '')}","${o.totalAmount}","${o.status}","${o.paymentMode || 'COD'}","${o.orderTime || ''}"\n`;
-      });
-      const blob = new Blob([csv], { type: "text/csv" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "Sasta_Bazaar_Orders.csv";
-      a.click();
+    function exportCSV() {
+      if (!ordersCache.length) return alert("Koi order nahi hai.");
+      const csv = "OrderID,Name,Phone,Address,Total,Status\n" + ordersCache.map(o => `"${o.orderId}","${o.customerName}","${o.phone}","${(o.address || '').replace(/"/g, '')}","${o.totalAmount}","${o.status}"`).join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "Orders.csv"; a.click();
     }
 
     function loadProducts() {
-      db.collection("products").orderBy("createdAt", "desc").onSnapshot(snapshot => {
-        const list = document.getElementById("productsList");
-        if (snapshot.empty) {
-          list.innerHTML = "<p>Abhi koi naya product nahi joda gaya hai.</p>";
-          return;
-        }
-        list.innerHTML = "";
-        snapshot.forEach(doc => {
-          const p = doc.data();
-          const inStock = p.inStock !== false;
-          list.innerHTML += `
-            <div class="item-box">
-              <img src="${p.image}" style="width:52px; height:52px; object-fit:contain; border-radius:8px; float:right; background:white;">
-              <strong>${p.name}</strong> <span class="badge">${p.category}</span>
-              <p style="margin:6px 0; font-size:13.5px;">Kimat: <strong>&#8377;${p.price}</strong> <del style="color:#94a3b8;">&#8377;${p.oldPrice}</del></p>
-              <button class="btn-sm ${inStock ? 'btn-orange' : 'btn-green'}" onclick="toggleStock('${doc.id}', ${!inStock})">
-                ${inStock ? 'Out of Stock Karein' : 'In Stock Karein'}
-              </button>
-              <button class="btn-sm btn-red" onclick="deleteDoc('products', '${doc.id}')">Hatayein</button>
-            </div>
-          `;
+      db.collection("products").orderBy("createdAt", "desc").onSnapshot(snap => {
+        $("productsList").innerHTML = snap.empty ? "<p>Koi product nahi hai.</p>" : "";
+        snap.forEach(doc => {
+          const p = doc.data(), st = p.inStock !== false;
+          $("productsList").innerHTML += `<div class="item-box"><img src="${p.image}" style="width:48px;height:48px;object-fit:contain;float:right;"><b>${p.name}</b> <span class="badge">${p.category}</span><p style="margin:4px 0;font-size:13px;">&#8377;${p.price}</p><button class="btn-sm ${st ? 'btn-orange' : 'btn-green'}" onclick="db.collection('products').doc('${doc.id}').update({inStock:${!st}})">${st ? 'Out of Stock' : 'In Stock'}</button><button class="btn-sm btn-red" onclick="delDoc('products','${doc.id}')">Hatayein</button></div>`;
         });
       });
     }
 
-    function toggleStock(id, state) {
-      db.collection("products").doc(id).update({ inStock: state });
-    }
-
-    // Coupons & Banner Management
     function createCoupon() {
-      const code = document.getElementById("cCode").value.trim().toUpperCase();
-      const discount = Number(document.getElementById("cDiscount").value);
-      if (!code || !discount) {
-        alert("Coupon Code aur Discount amount bharein!");
-        return;
-      }
-      db.collection("coupons").add({ code, discount, active: true }).then(() => {
-        alert("🎟️ Coupon " + code + " live ho gaya!");
-        document.getElementById("cCode").value = "";
-        document.getElementById("cDiscount").value = "";
+      const code = $("cCode").value.trim().toUpperCase(), discount = +$("cDiscount").value;
+      if (!code || !discount) return alert("Code aur Discount bharein!");
+      db.collection("coupons").add({ code, discount, active: true }).then(() => { alert("🎟️ Coupon Live!"); $("cCode").value = ""; $("cDiscount").value = ""; });
+    }
+    function loadCoupons() {
+      db.collection("coupons").onSnapshot(s => {
+        $("couponsList").innerHTML = "";
+        s.forEach(d => { const c = d.data(); $("couponsList").innerHTML += `<div class="item-box" style="display:flex;justify-content:space-between;align-items:center;"><span><b>${c.code}</b> — &#8377;${c.discount} OFF</span><button class="btn-sm btn-red" style="margin:0;" onclick="delDoc('coupons','${d.id}')">Del</button></div>`; });
       });
-  
+    }
+    function updateBanner() {
+      const title = $("bTitle").value.trim(), subtitle = $("bSubtitle").value.trim();
+      if (!title) return alert("Heading likhein!");
+      db.collection("settings").doc("banner").set({ title, subtitle }).then(() => alert("✅ Banner Updated!"));
+    }
+    function delDoc(col, id) { if (confirm("Hatayein?")) db.collection(col).doc(id).delete(); }
+  </script>
+</body>
+</html>
